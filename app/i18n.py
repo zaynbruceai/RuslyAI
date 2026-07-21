@@ -1,0 +1,175 @@
+"""UI strings. Target audience: Uzbek speakers learning Russian.
+
+Offered interface languages: Uzbek (default) and Russian.
+English entries are kept only as an internal fallback for t().
+"""
+
+STRINGS = {
+    "choose_lang": {
+        "uz": "👋 Salom! Men <b>Rusya</b> — rus tili bo'yicha repetitoringizman.\n\nAvval izohlar va tushuntirishlar tilini tanlang:",
+        "ru": "👋 Привет! Я <b>Руся</b> — твой репетитор русского языка.\n\nСначала выбери язык интерфейса:",
+        "en": "👋 Hi! I'm <b>Rusya</b> — your Russian tutor.\n\nFirst, pick the language I should use for explanations:",
+    },
+    "choose_level": {
+        "uz": "Ajoyib! Endi — rus tilini qanchalik bilasiz?",
+        "ru": "Отлично! Теперь — насколько хорошо ты знаешь русский?",
+        "en": "Great! Now — how good is your Russian?",
+    },
+    "onboarded": {
+        "uz": "🎉 Tayyor! Shunchaki rus tilida yozing yoki <b>ovozli xabar yuboring</b> — men javob beraman, xatolaringizni to'g'irlab, tushuntirib beraman.\n\nSinab ko'ring: <i>Привет! Как дела?</i>\n\n⚙️ /settings — daraja, personaj, ovoz\n📖 /words — saqlangan so'zlar\n📊 /stats — natijalar",
+        "ru": "🎉 Готово! Просто пиши или <b>отправляй голосовые</b> на русском — я отвечу, исправлю ошибки и объясню их.\n\nПопробуй: <i>Привет! Как дела?</i>\n\n⚙️ /settings — уровень, персонаж, голос\n📖 /words — сохранённые слова\n📊 /stats — прогресс",
+        "en": "🎉 All set! Just write or <b>send me a voice message</b> in Russian — I'll reply, correct your mistakes and explain them.\n\nTry saying: <i>Привет! Как дела?</i>\n\n⚙️ /settings — level, persona, voice\n📖 /words — your saved words\n📊 /stats — your progress",
+    },
+    "settings": {
+        "uz": "⚙️ <b>Sozlamalar</b>\nDaraja: <b>{level}</b> · Personaj: <b>{persona}</b> · Ovozli javoblar: <b>{voice}</b>",
+        "ru": "⚙️ <b>Настройки</b>\nУровень: <b>{level}</b> · Персонаж: <b>{persona}</b> · Голосовые ответы: <b>{voice}</b>",
+        "en": "⚙️ <b>Settings</b>\nLevel: <b>{level}</b> · Persona: <b>{persona}</b> · Voice replies: <b>{voice}</b>",
+    },
+    "on": {"uz": "yoniq", "ru": "вкл", "en": "on"},
+    "off": {"uz": "o'chiq", "ru": "выкл", "en": "off"},
+    "level_set": {
+        "uz": "✅ Daraja: <b>{level}</b>",
+        "ru": "✅ Уровень: <b>{level}</b>",
+        "en": "✅ Level set to <b>{level}</b>",
+    },
+    "persona_set": {
+        "uz": "✅ Personaj: <b>{persona}</b>",
+        "ru": "✅ Персонаж: <b>{persona}</b>",
+        "en": "✅ Persona: <b>{persona}</b>",
+    },
+    "voice_toggled": {
+        "uz": "✅ Ovozli javoblar: <b>{state}</b>",
+        "ru": "✅ Голосовые ответы: <b>{state}</b>",
+        "en": "✅ Voice replies: <b>{state}</b>",
+    },
+    "you_said": {"uz": "🎙 Siz aytdingiz", "ru": "🎙 Ты сказал(а)", "en": "🎙 You said"},
+    "correction": {"uz": "✏️ Tuzatish", "ru": "✏️ Исправление", "en": "✏️ Correction"},
+    "limit_reached": {
+        "uz": (
+            "🔒 <b>{limit} ta bepul xabaringiz tugadi.</b>\n\n"
+            "Rus tilini tezroq o'rganishda davom eting — <b>Rusya Premium</b> bilan siz olasiz:\n\n"
+            "💬 <b>Cheksiz</b> matnli va ovozli suhbatlar — 24/7\n"
+            "✏️ Har bir xatoning batafsil tahlili — kelishik, fe'l turi, so'z tartibi\n"
+            "🗣 Ovozli mashq — rus tilida gapiring, jonli ovozda javob oling\n"
+            "📖 Yangi so'zlar avtomatik saqlanadi — kartochkalar bilan takrorlang\n"
+            "🎭 Barcha personajlar — do'st, qattiqqo'l o'qituvchi, barista, psixolog\n"
+            "📊 Progress kuzatuvi — ketma-ket kunlar, statistika, so'zlar\n\n"
+            "⭐ Atigi <b>{price} Stars</b> — {days} kun\n\n"
+            "Davom etish uchun pastdagi tugmani bosing 👇"
+        ),
+        "ru": (
+            "🔒 <b>Твои {limit} бесплатных сообщений закончились.</b>\n\n"
+            "Продолжай учить русский быстрее — с <b>Rusya Premium</b> ты получишь:\n\n"
+            "💬 <b>Безлимитные</b> текстовые и голосовые диалоги — 24/7\n"
+            "✏️ Подробный разбор каждой ошибки — падеж, вид глагола, порядок слов\n"
+            "🗣 Голосовая практика — говори по-русски, слушай ответ живым голосом\n"
+            "📖 Новые слова сохраняются автоматически — повторяй по карточкам\n"
+            "🎭 Все персонажи — друг, строгий учитель, бариста, психолог\n"
+            "📊 Отслеживание прогресса — дни подряд, статистика, слова\n\n"
+            "⭐ Всего <b>{price} Stars</b> — {days} дней\n\n"
+            "Нажми кнопку ниже, чтобы продолжить 👇"
+        ),
+        "en": (
+            "🔒 <b>Your {limit} free messages are used up.</b>\n\n"
+            "Keep learning Russian faster — with <b>Rusya Premium</b> you get:\n\n"
+            "💬 <b>Unlimited</b> text & voice conversations — 24/7\n"
+            "✏️ Detailed analysis of every mistake — case, verb aspect, word order\n"
+            "🗣 Voice practice — speak Russian, hear a reply in a real voice\n"
+            "📖 New words saved automatically — review them as flashcards\n"
+            "🎭 All personas — friend, strict teacher, barista, psychologist\n"
+            "📊 Progress tracking — day streaks, stats, saved words\n\n"
+            "⭐ Just <b>{price} Stars</b> — {days} days\n\n"
+            "Tap the button below to continue 👇"
+        ),
+    },
+    "premium_btn": {"uz": "⭐ Premium olish", "ru": "⭐ Оформить Premium", "en": "⭐ Get Premium"},
+    "premium_title": {
+        "uz": "Rusya Premium — 30 kun",
+        "ru": "Rusya Premium — 30 дней",
+        "en": "Rusya Premium — 30 days",
+    },
+    "premium_desc": {
+        "uz": "30 kun: cheksiz suhbatlar, ovozli mashq, batafsil xato tahlili, so'z kartochkalari va barcha personajlar.",
+        "ru": "30 дней: безлимитные диалоги, голосовая практика, подробный разбор ошибок, карточки слов и все персонажи.",
+        "en": "30 days: unlimited chats, voice practice, detailed error analysis, word flashcards and all personas.",
+    },
+    "premium_active": {
+        "uz": "⭐ Sizda <b>Premium</b> {date} gacha faol. Cheksiz mashq qiling!",
+        "ru": "⭐ У тебя <b>Premium</b> до {date}. Безлимитная практика!",
+        "en": "⭐ You have <b>Premium</b> until {date}. Enjoy unlimited practice!",
+    },
+    "premium_thanks": {
+        "uz": "🎉 Rahmat! <b>Premium {date} gacha faol</b>. Cheksiz mashqlar ochildi!",
+        "ru": "🎉 Спасибо! <b>Premium активен до {date}</b>. Безлимит открыт!",
+        "en": "🎉 Thank you! <b>Premium is active until {date}</b>. Unlimited practice unlocked!",
+    },
+    "no_words": {
+        "uz": "📖 Hozircha saqlangan so'zlar yo'q — suhbat davomida ular shu yerda paydo bo'ladi.",
+        "ru": "📖 Пока нет сохранённых слов — они появятся здесь по мере общения.",
+        "en": "📖 No saved words yet — they'll appear here as we chat.",
+    },
+    "your_words": {
+        "uz": "📖 <b>Sizning so'zlaringiz</b> (tarjimani ko'rish uchun bosing):",
+        "ru": "📖 <b>Твои слова</b> (нажми, чтобы увидеть перевод):",
+        "en": "📖 <b>Your words</b> (tap to reveal translation):",
+    },
+    "stats": {
+        "uz": "📊 <b>Sizning natijalaringiz</b>\n\n💬 Xabarlar: <b>{messages}</b>\n🔥 Kunlar ketma-ket: <b>{streak}</b>\n📖 Saqlangan so'zlar: <b>{words}</b>\n⭐ Premium: <b>{premium}</b>",
+        "ru": "📊 <b>Твой прогресс</b>\n\n💬 Сообщений: <b>{messages}</b>\n🔥 Дней подряд: <b>{streak}</b>\n📖 Слов сохранено: <b>{words}</b>\n⭐ Premium: <b>{premium}</b>",
+        "en": "📊 <b>Your progress</b>\n\n💬 Messages sent: <b>{messages}</b>\n🔥 Day streak: <b>{streak}</b>\n📖 Words saved: <b>{words}</b>\n⭐ Premium: <b>{premium}</b>",
+    },
+    "yes": {"uz": "ha", "ru": "да", "en": "yes"},
+    "no": {"uz": "yo'q", "ru": "нет", "en": "no"},
+    "error": {
+        "uz": "😔 Nimadir xato ketdi, iltimos qayta urinib ko'ring.",
+        "ru": "😔 Что-то пошло не так, попробуй ещё раз.",
+        "en": "😔 Something went wrong, please try again.",
+    },
+    "voice_too_long": {
+        "uz": "🎙 Ovozli xabar juda uzun — iltimos, 2 daqiqadan oshmasin.",
+        "ru": "🎙 Голосовое слишком длинное — до 2 минут, пожалуйста.",
+        "en": "🎙 That voice message is too long — please keep it under 2 minutes.",
+    },
+    "app_text": {
+        "uz": "📱 <b>Rusya ilovasi</b> — natijalar, so'z kartochkalari, sozlamalar va Premium bir joyda:",
+        "ru": "📱 <b>Приложение Rusya</b> — прогресс, карточки со словами, настройки и Premium в одном месте:",
+        "en": "📱 <b>Rusya App</b> — your progress, word flashcards, settings and Premium in one place:",
+    },
+    "app_open": {"uz": "🚀 Ilovani ochish", "ru": "🚀 Открыть приложение", "en": "🚀 Open app"},
+    "app_disabled": {
+        "uz": "📱 Ilova hali sozlanmagan (WEBAPP_URL bo'sh).",
+        "ru": "📱 Приложение ещё не настроено (WEBAPP_URL пуст).",
+        "en": "📱 The app isn't configured yet (WEBAPP_URL is empty).",
+    },
+    "reset_done": {
+        "uz": "🧹 Suhbat tarixi tozalandi. Yangidan boshlaymiz!",
+        "ru": "🧹 История очищена. Начнём заново!",
+        "en": "🧹 Conversation history cleared. Let's start fresh!",
+    },
+    "streak_milestone": {
+        "uz": "🔥 <b>{streak} kun ketma-ket!</b> Ajoyib natija — shu ruhda davom eting! 💪",
+        "ru": "🔥 <b>{streak} дней подряд!</b> Отличный результат — так держать! 💪",
+        "en": "🔥 <b>{streak} days in a row!</b> Amazing — keep it going! 💪",
+    },
+    "words_milestone": {
+        "uz": "📖 <b>{count} ta so'z o'rganildi!</b> Lug'atingiz o'smoqda 🎉 /words orqali takrorlang.",
+        "ru": "📖 <b>Выучено {count} слов!</b> Твой словарь растёт 🎉 Повтори их через /words.",
+        "en": "📖 <b>{count} words learned!</b> Your vocabulary is growing 🎉 Review them with /words.",
+    },
+    "nudge": {
+        "uz": "👋 Salom! Bugun rus tili uchun 5 daqiqa topamizmi? Men shu yerda, suhbatga tayyorman 😊",
+        "ru": "👋 Привет! Найдём 5 минут на русский сегодня? Я тут и готова поболтать 😊",
+        "en": "👋 Hey! Got 5 minutes for Russian today? I'm here and ready to chat 😊",
+    },
+    "nudge_streak": {
+        "uz": "🔥 <b>{streak} kunlik seriyangiz</b> uzilib qolmasin! Bugun bitta xabar yozing — davom etamiz 😊",
+        "ru": "🔥 Твоя <b>серия из {streak} дней</b> под угрозой! Напиши хоть одно сообщение сегодня — и продолжим 😊",
+        "en": "🔥 Your <b>{streak}-day streak</b> is about to break! Send just one message today to keep it alive 😊",
+    },
+}
+
+
+def t(key: str, lang: str, **kwargs) -> str:
+    entry = STRINGS.get(key, {})
+    text = entry.get(lang) or entry.get("uz") or entry.get("en", key)
+    return text.format(**kwargs) if kwargs else text

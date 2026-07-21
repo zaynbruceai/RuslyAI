@@ -1,0 +1,84 @@
+import os
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    bot_token: str
+    openai_api_key: str
+    anthropic_api_key: str | None = None
+
+    database_url: str = "sqlite+aiosqlite:///rusly.db"
+
+    free_total_messages: int = 5
+    premium_price_stars: int = 250
+    premium_days: int = 30
+
+    # Comma-separated Telegram user IDs allowed to run admin commands (e.g. /grant).
+    admin_ids: str = ""
+
+    @property
+    def admin_id_set(self) -> set[int]:
+        return {int(x) for x in self.admin_ids.replace(" ", "").split(",") if x}
+
+    openai_chat_model: str = "gpt-4o"
+    anthropic_model: str = "claude-opus-4-8"
+
+    stt_model: str = "whisper-1"
+
+    # TTS: if an ElevenLabs key is set, it is used (much more native Russian accent);
+    # otherwise falls back to OpenAI TTS.
+    elevenlabs_api_key: str | None = None
+    elevenlabs_voice_id: str = "21m00Tcm4TlvDq8ikWAM"  # pick a native Russian voice in the Voice Library
+    elevenlabs_model: str = "eleven_flash_v2_5"
+    tts_model: str = "gpt-4o-mini-tts"
+    tts_voice: str = "nova"
+
+    @property
+    def tts_provider(self) -> str:
+        return "elevenlabs" if self.elevenlabs_api_key else "openai"
+
+    # How many past messages to feed the tutor as conversation context
+    history_messages: int = 12
+
+    # Daily re-engagement nudges for users who didn't practice today.
+    nudges_enabled: bool = True
+    nudge_interval_seconds: int = 1800  # how often the scheduler checks (30 min)
+    nudge_first_delay_seconds: int = 60  # wait after startup before first check
+
+    # Mini App: public HTTPS URL where the web app is reachable (empty = disabled).
+    # Locally, use a tunnel (e.g. `cloudflared tunnel --url http://localhost:8080`).
+    webapp_url: str = ""
+    webapp_host: str = "0.0.0.0"
+    webapp_port: int = 8080
+
+    @property
+    def llm_provider(self) -> str:
+        return "anthropic" if self.anthropic_api_key else "openai"
+
+    @property
+    def sqlalchemy_url(self) -> str:
+        """Normalize a plain Postgres URL (as Railway/Heroku provide) to async asyncpg."""
+        url = self.database_url
+        for prefix in ("postgresql://", "postgres://"):
+            if url.startswith(prefix):
+                return "postgresql+asyncpg://" + url[len(prefix):]
+        return url
+
+    @property
+    def port(self) -> int:
+        """Railway (and most PaaS) inject the public port via $PORT."""
+        return int(os.environ.get("PORT", self.webapp_port))
+
+    @property
+    def public_webapp_url(self) -> str:
+        """Explicit WEBAPP_URL wins; otherwise fall back to Railway's public domain."""
+        if self.webapp_url:
+            return self.webapp_url.rstrip("/")
+        domain = os.environ.get("RAILWAY_PUBLIC_DOMAIN", "")
+        return f"https://{domain}" if domain else ""
+
+
+settings = Settings()

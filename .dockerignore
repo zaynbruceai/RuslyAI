@@ -1,0 +1,16 @@
+# Never ship secrets, the local DB, or the local venv into the image
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.git/
+.gitignore
+.idea/
+.vscode/
+*.md

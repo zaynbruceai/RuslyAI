@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rusya</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: var(--tg-theme-secondary-bg-color, #eef2ff);
+    --card: var(--tg-theme-bg-color, #ffffff);
+    --text: var(--tg-theme-text-color, #1f2333);
+    --hint: var(--tg-theme-hint-color, #8b90a0);
+    --brand: #4f46e5;
+    --brand-2: #7c3aed;
+    --on-brand: #ffffff;
+    --success: #16a34a;
+    --flame: #f59e0b;
+    --line: rgba(128, 128, 160, .14);
+    --shadow: 0 2px 14px rgba(49, 46, 129, .07);
+    --r-card: 20px;
+    --r-btn: 14px;
+    --dur: 220ms;
+    --ease: cubic-bezier(.2, .8, .3, 1);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { touch-action: manipulation; }
+  body {
+    font-family: -apple-system, system-ui, Roboto, "Segoe UI", sans-serif;
+    font-size: 16px; line-height: 1.5;
+    background: var(--bg); color: var(--text);
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    min-height: 100dvh;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- header ---------- */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 16px 10px;
+  }
+  header h1 { font-size: 21px; font-weight: 700; letter-spacing: -.2px; }
+  header p { color: var(--hint); font-size: 13px; margin-top: 1px; }
+  .streak-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--card); border-radius: 999px;
+    padding: 8px 14px; box-shadow: var(--shadow);
+    font-weight: 700; font-size: 15px; min-height: 40px;
+  }
+  .streak-pill svg { width: 18px; height: 18px; color: var(--flame); }
+
+  /* ---------- pages ---------- */
+  .page { display: none; padding: 6px 16px 16px; }
+  .page.active { display: block; animation: pageIn var(--dur) var(--ease); }
+  @keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- hero (level) card ---------- */
+  .hero {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2));
+    border-radius: var(--r-card); padding: 18px;
+    color: #fff; box-shadow: 0 6px 20px rgba(79, 70, 229, .28);
+  }
+  .hero::after {
+    content: ""; position: absolute; right: -36px; top: -36px;
+    width: 130px; height: 130px; border-radius: 50%;
+    background: rgba(255, 255, 255, .12);
+  }
+  .hero .lbl { font-size: 13px; opacity: .85; }
+  .hero .lvl { font-size: 34px; font-weight: 800; letter-spacing: -.5px; margin: 2px 0 10px; }
+  .hero .quota-lbl { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; opacity: .95; }
+  .hero .bar { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .25); overflow: hidden; }
+  .hero .bar > div { height: 100%; border-radius: 4px; background: #fff; transition: width .5s var(--ease); }
+
+  /* ---------- stat grid ---------- */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .stat {
+    background: var(--card); border-radius: var(--r-card); padding: 14px;
+    box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 12px;
+    opacity: 0; animation: pageIn 340ms var(--ease) forwards;
+  }
+  .stat:nth-child(1) { animation-delay: 40ms; } .stat:nth-child(2) { animation-delay: 80ms; }
+  .stat:nth-child(3) { animation-delay: 120ms; } .stat:nth-child(4) { animation-delay: 160ms; }
+  .stat .ico {
+    width: 40px; height: 40px; border-radius: 12px; flex: none;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .stat .ico svg { width: 20px; height: 20px; }
+  .ico.i-flame { background: rgba(245, 158, 11, .14); color: var(--flame); }
+  .ico.i-chat { background: rgba(79, 70, 229, .12); color: var(--brand); }
+  .ico.i-book { background: rgba(22, 163, 74, .13); color: var(--success); }
+  .ico.i-trend { background: rgba(124, 58, 237, .12); color: var(--brand-2); }
+  .stat .num { font-size: 21px; font-weight: 800; line-height: 1.15; }
+  .stat .lbl { font-size: 12px; color: var(--hint); }
+
+  /* ---------- flashcards ---------- */
+  .fc-progress { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; }
+  .fc-progress .bar { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .fc-progress .bar > div { height: 100%; background: var(--brand); border-radius: 3px; transition: width var(--dur) var(--ease); }
+  .fc-progress .cnt { font-size: 13px; color: var(--hint); font-weight: 600; }
+  .fc-scene { perspective: 1000px; }
+  .fc {
+    position: relative; height: 230px; cursor: pointer;
+    transform-style: preserve-3d; transition: transform 420ms var(--ease);
+  }
+  .fc.flipped { transform: rotateY(180deg); }
+  .fc-face {
+    position: absolute; inset: 0; backface-visibility: hidden;
+    background: var(--card); border-radius: 24px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    padding: 24px; text-align: center;
+  }
+  .fc-face .word { font-size: 30px; font-weight: 800; letter-spacing: -.3px; overflow-wrap: anywhere; }
+  .fc-face .tag {
+    font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase;
+    color: var(--hint);
+  }
+  .fc-face.back { transform: rotateY(180deg); border: 2px solid var(--brand); }
+  .fc-face.back .word { color: var(--brand); }
+  .fc-face .flip-hint { display: flex; align-items: center; gap: 6px; color: var(--hint); font-size: 13px; margin-top: 6px; }
+  .fc-face .flip-hint svg { width: 15px; height: 15px; }
+  .fc-nav { display: flex; gap: 10px; margin-top: 14px; }
+  .fc-nav button { flex: 1; }
+
+  /* ---------- buttons ---------- */
+  button {
+    border: 0; border-radius: var(--r-btn);
+    min-height: 48px; padding: 12px 16px;
+    font-size: 16px; font-weight: 700; font-family: inherit;
+    background: var(--brand); color: var(--on-brand); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform 120ms var(--ease), filter 120ms;
+  }
+  button:active { transform: scale(.96); }
+  button.ghost { background: var(--card); color: var(--text); box-shadow: var(--shadow); }
+  button svg { width: 18px; height: 18px; flex: none; }
+  button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+  /* ---------- settings ---------- */
+  .section {
+    background: var(--card); border-radius: var(--r-card); padding: 16px;
+    margin-top: 12px; box-shadow: var(--shadow);
+  }
+  .section h3 {
+    font-size: 12px; color: var(--hint); font-weight: 700;
+    margin-bottom: 12px; text-transform: uppercase; letter-spacing: .6px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 10px 16px; min-height: 44px; border-radius: 999px;
+    background: var(--bg); font-size: 15px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    border: 2px solid transparent;
+    transition: all 150ms var(--ease);
+  }
+  .chip:active { transform: scale(.95); }
+  .chip.on { background: rgba(79, 70, 229, .1); border-color: var(--brand); color: var(--brand); }
+  .rowlist .row {
+    display: flex; align-items: center; justify-content: space-between;
+    min-height: 48px; padding: 4px 0; font-size: 16px; cursor: pointer;
+  }
+  .rowlist .row + .row { border-top: 1px solid var(--line); }
+  .radio {
+    width: 22px; height: 22px; border-radius: 50%; flex: none;
+    border: 2px solid var(--hint); transition: all 150ms;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .row.on .radio { border-color: var(--brand); background: var(--brand); }
+  .row.on .radio svg { width: 13px; height: 13px; color: #fff; }
+
+  .switch { position: relative; width: 52px; height: 32px; flex: none; }
+  .switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
+  .switch span { position: absolute; inset: 0; border-radius: 999px; background: var(--line); transition: background 180ms; }
+  .switch span::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px;
+    border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); transition: transform 180ms var(--ease);
+  }
+  .switch input:checked + span { background: var(--success); }
+  .switch input:checked + span::after { transform: translateX(20px); }
+
+  .seg { display: flex; background: var(--bg); border-radius: 12px; padding: 3px; }
+  .seg .opt {
+    padding: 8px 18px; min-height: 40px; border-radius: 10px; font-weight: 700; font-size: 14px;
+    cursor: pointer; color: var(--hint); display: flex; align-items: center;
+    transition: all 150ms var(--ease);
+  }
+  .seg .opt.on { background: var(--card); color: var(--brand); box-shadow: var(--shadow); }
+
+  /* ---------- premium ---------- */
+  .prem {
+    position: relative; overflow: hidden;
+    background: linear-gradient(150deg, #4f46e5, #7c3aed 55%, #a855f7);
+    border-radius: 24px; padding: 24px 20px; color: #fff;
+    box-shadow: 0 8px 26px rgba(99, 58, 237, .32);
+  }
+  .prem::after {
+    content: ""; position: absolute; left: -40px; bottom: -60px;
+    width: 170px; height: 170px; border-radius: 50%; background: rgba(255,255,255,.09);
+  }
+  .prem .star {
+    width: 52px; height: 52px; border-radius: 16px; margin-bottom: 12px;
+    background: rgba(255,255,255,.16); display: flex; align-items: center; justify-content: center;
+  }
+  .prem .star svg { width: 28px; height: 28px; color: #ffd66e; }
+  .prem h2 { font-size: 22px; font-weight: 800; letter-spacing: -.3px; }
+  .prem .sub { font-size: 14px; opacity: .85; margin-top: 2px; }
+  .feat { list-style: none; margin: 16px 0 18px; display: grid; gap: 11px; position: relative; }
+  .feat li { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; }
+  .feat .chk {
+    width: 24px; height: 24px; border-radius: 50%; flex: none;
+    background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center;
+  }
+  .feat .chk svg { width: 14px; height: 14px; }
+  .prem button { width: 100%; background: #fff; color: #5b21b6; min-height: 52px; font-size: 17px; }
+  .prem .active-badge {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,.15); border-radius: 14px; padding: 14px;
+    font-weight: 700; font-size: 16px;
+  }
+  .prem .active-badge svg { width: 22px; height: 22px; color: #7ef0a2; }
+
+  /* ---------- bottom nav ---------- */
+  nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+    display: flex; background: var(--card);
+    border-top: 1px solid var(--line);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  nav button {
+    flex: 1; min-height: 52px; background: none; color: var(--hint);
+    font-size: 11px; font-weight: 600; border-radius: 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    position: relative; transition: color 150ms;
+  }
+  nav button svg { width: 23px; height: 23px; }
+  nav button.on { color: var(--brand); }
+  nav button.on::before {
+    content: ""; position: absolute; top: -7px; width: 22px; height: 3px;
+    border-radius: 0 0 3px 3px; background: var(--brand);
+  }
+
+  /* ---------- skeleton / empty ---------- */
+  .skel { border-radius: var(--r-card); background: var(--line); position: relative; overflow: hidden; }
+  .skel::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+    animation: shimmer 1.3s infinite;
+  }
+  @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  .empty {
+    text-align: center; color: var(--hint); padding: 44px 24px; font-size: 15px;
+    background: var(--card); border-radius: var(--r-card); box-shadow: var(--shadow);
+  }
+  .empty svg { width: 44px; height: 44px; margin-bottom: 10px; opacity: .5; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::after, *::before { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    .stat { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1 id="hello">Rusya</h1>
+    <p id="subtitle"></p>
+  </div>
+  <div class="streak-pill" id="streak-pill" style="visibility:hidden">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2s1 3.5-1.5 6C8 10.5 7 12.6 7 14.5A5 5 0 0 0 12 19.5a5 5 0 0 0 5-5c0-1.4-.5-2.7-1.3-3.8-.5 1-1.2 1.8-2.2 2.3.3-2.5-.4-5.2-1.5-7A12.6 12.6 0 0 0 12 2z"/></svg>
+    <span class="num" id="streak-num">0</span>
+  </div>
+</header>
+
+<div id="loading" style="padding:6px 16px">
+  <div class="skel" style="height:130px"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+    <div class="skel" style="height:68px"></div><div class="skel" style="height:68px"></div>
+    <div class="skel" style="height:68px"></div><div class="skel" style="height:68px"></div>
+  </div>
+</div>
+
+<!-- ============ PROGRESS ============ -->
+<div class="page" id="page-progress">
+  <div class="hero">
+    <div class="lbl" data-i="level">Daraja</div>
+    <div class="lvl" id="hero-level">–</div>
+    <div class="quota-lbl"><span id="quota-lbl"></span><span class="num" id="quota-num"></span></div>
+    <div class="bar"><div id="quota-bar" style="width:0%"></div></div>
+  </div>
+  <div class="grid">
+    <div class="stat">
+      <div class="ico i-flame"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s1 3.5-1.5 6C8 10.5 7 12.6 7 14.5A5 5 0 0 0 12 19.5a5 5 0 0 0 5-5c0-1.4-.5-2.7-1.3-3.8-.5 1-1.2 1.8-2.2 2.3.3-2.5-.4-5.2-1.5-7A12.6 12.6 0 0 0 12 2z"/></svg></div>
+      <div><div class="num" id="st-streak">–</div><div class="lbl" data-i="streak">Kunlar ketma-ket</div></div>
+    </div>
+    <div class="stat">
+      <div class="ico i-chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      <div><div class="num" id="st-messages">–</div><div class="lbl" data-i="messages">Xabarlar</div></div>
+    </div>
+    <div class="stat">
+      <div class="ico i-book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+      <div><div class="num" id="st-words">–</div><div class="lbl" data-i="words">Saqlangan so'zlar</div></div>
+    </div>
+    <div class="stat">
+      <div class="ico i-trend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
+      <div><div class="num" id="st-persona">–</div><div class="lbl" data-i="persona_lbl">Personaj</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FLASHCARDS ============ -->
+<div class="page" id="page-cards">
+  <div id="fc-empty" class="empty" style="display:none">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    <div id="fc-empty-text"></div>
+  </div>
+  <div id="fc-ui" style="display:none">
+    <div class="fc-progress">
+      <div class="bar"><div id="fc-bar" style="width:0%"></div></div>
+      <span class="cnt num" id="fc-counter"></span>
+    </div>
+    <div class="fc-scene">
+      <div class="fc" id="fc" onclick="flip()" role="button" tabindex="0" aria-label="flashcard">
+        <div class="fc-face front">
+          <div class="tag" id="fc-front-tag">RU</div>
+          <div class="word" id="fc-front"></div>
+          <div class="flip-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            <span data-i="tap">Kartochkani bosing</span>
+          </div>
+        </div>
+        <div class="fc-face back">
+          <div class="tag" id="fc-back-tag">UZ</div>
+          <div class="word" id="fc-back"></div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-nav">
+      <button class="ghost" onclick="prevCard()" aria-label="previous">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="ghost" onclick="shuffleCards()" aria-label="shuffle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+      </button>
+      <button onclick="nextCard()" aria-label="next">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SETTINGS ============ -->
+<div class="page" id="page-settings">
+  <div class="section">
+    <h3 data-i="s_level">Daraja</h3>
+    <div class="chips" id="level-chips"></div>
+  </div>
+  <div class="section">
+    <h3 data-i="s_persona">Personaj</h3>
+    <div class="rowlist" id="persona-list"></div>
+  </div>
+  <div class="section">
+    <div class="rowlist">
+      <label class="row" style="cursor:pointer">
+        <span data-i="s_voice">Ovozli javoblar</span>
+        <span class="switch"><input type="checkbox" id="voice-toggle"><span></span></span>
+      </label>
+      <div class="row">
+        <span data-i="s_lang">Interfeys tili</span>
+        <div class="seg">
+          <div class="opt" id="lang-uz" onclick="setLang('uz')">UZ</div>
+          <div class="opt" id="lang-ru" onclick="setLang('ru')">RU</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PREMIUM ============ -->
+<div class="page" id="page-premium">
+  <div class="prem">
+    <div class="star">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L21 9.27l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.87l-5-4.6 6.1-1.01z"/></svg>
+    </div>
+    <h2 data-i="p_title">Rusya Premium</h2>
+    <div class="sub" data-i="p_sub">30 kun cheksiz amaliyot</div>
+    <ul class="feat">
+      <li><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span data-i="p_f1">Cheksiz xabarlar</span></li>
+      <li><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span data-i="p_f2">Cheksiz ovozli mashqlar</span></li>
+      <li><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span data-i="p_f3">Barcha personajlar va darajalar</span></li>
+    </ul>
+    <div id="premium-state"></div>
+  </div>
+</div>
+
+<nav>
+  <button data-page="progress" class="on">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <span data-i="n_progress">Natijalar</span>
+  </button>
+  <button data-page="cards">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="14" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"/></svg>
+    <span data-i="n_cards">Kartochkalar</span>
+  </button>
+  <button data-page="settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span data-i="n_settings">Sozlamalar</span>
+  </button>
+  <button data-page="premium">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.9 6.26L21 9.27l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.87l-5-4.6 6.1-1.01z"/></svg>
+    <span data-i="n_premium">Premium</span>
+  </button>
+</nav>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.ready(); tg.expand();
+
+const I18N = {
+  uz: {
+    hello: n => `Salom, ${n}!`, subtitle: "Rus tili mashqlaringiz",
+    level: "Sizning darajangiz", streak: "Kunlar ketma-ket", messages: "Xabarlar",
+    words: "Saqlangan so'zlar", persona_lbl: "Personaj",
+    quota: "Bepul xabarlar", quota_premium: "Premium — cheksiz xabarlar",
+    tap: "Kartochkani bosing", no_words: "Hozircha so'zlar yo'q — Rusya bilan suhbatlashing, yangi so'zlar shu yerda paydo bo'ladi!",
+    s_level: "Daraja", s_persona: "Personaj", s_voice: "Ovozli javoblar", s_lang: "Interfeys tili",
+    p_title: "Rusya Premium", p_sub: "30 kun cheksiz amaliyot",
+    p_f1: "Cheksiz xabarlar", p_f2: "Cheksiz ovozli mashqlar", p_f3: "Barcha personajlar va darajalar",
+    buy: p => `Premium olish — ${p} ⭐`, active: d => `${d} gacha faol`,
+    n_progress: "Natijalar", n_cards: "Kartochkalar", n_settings: "Sozlamalar", n_premium: "Premium",
+    err_load: "⚠️ Yuklab bo'lmadi. Ilovani Telegram ichidan oching.", err_save: "Saqlab bo'lmadi",
+    err_invoice: "To'lovni ochib bo'lmadi", retry: "Qayta urinish",
+  },
+  ru: {
+    hello: n => `Привет, ${n}!`, subtitle: "Твоя практика русского",
+    level: "Твой уровень", streak: "Дней подряд", messages: "Сообщений",
+    words: "Слов сохранено", persona_lbl: "Персонаж",
+    quota: "Бесплатные сообщения", quota_premium: "Premium — безлимит",
+    tap: "Нажми на карточку", no_words: "Пока нет слов — пообщайся с Русей, и они появятся здесь!",
+    s_level: "Уровень", s_persona: "Персонаж", s_voice: "Голосовые ответы", s_lang: "Язык интерфейса",
+    p_title: "Rusya Premium", p_sub: "30 дней безлимитной практики",
+    p_f1: "Безлимитные сообщения", p_f2: "Безлимитная голосовая практика", p_f3: "Все персонажи и уровни",
+    buy: p => `Оформить Premium — ${p} ⭐`, active: d => `Активен до ${d}`,
+    n_progress: "Прогресс", n_cards: "Карточки", n_settings: "Настройки", n_premium: "Premium",
+    err_load: "⚠️ Не удалось загрузить. Открой приложение из Telegram.", err_save: "Не удалось сохранить",
+    err_invoice: "Не удалось открыть оплату", retry: "Повторить",
+  },
+};
+
+let me = null;
+let lang = "uz";
+let cards = [], cardIdx = 0;
+
+const $ = id => document.getElementById(id);
+const L = () => I18N[lang] || I18N.uz;
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    ...opts,
+    headers: {
+      "Authorization": "tma " + tg.initData,
+      "Content-Type": "application/json",
+      ...(opts.headers || {}),
+    },
+  });
+  if (!res.ok) throw new Error("api " + res.status);
+  return res.json();
+}
+
+function applyStrings() {
+  document.querySelectorAll("[data-i]").forEach(el => {
+    const v = L()[el.dataset.i];
+    if (typeof v === "string") el.textContent = v;
+  });
+}
+
+function render() {
+  lang = me.ui_lang;
+  document.documentElement.lang = lang;
+  applyStrings();
+  $("hello").textContent = L().hello(me.first_name || (lang === "ru" ? "друг" : "do'st"));
+  $("subtitle").textContent = L().subtitle;
+  $("streak-num").textContent = me.streak;
+  $("streak-pill").style.visibility = "visible";
+
+  $("hero-level").textContent = me.level;
+  $("st-streak").textContent = me.streak;
+  $("st-messages").textContent = me.messages;
+  $("st-words").textContent = me.words.length;
+  const personaObj = me.personas.find(p => p.key === me.persona);
+  $("st-persona").textContent = personaObj ? personaObj.label : me.persona;
+  $("st-persona").style.fontSize = "15px";
+
+  if (me.premium) {
+    $("quota-lbl").textContent = L().quota_premium;
+    $("quota-num").textContent = "∞";
+    $("quota-bar").style.width = "100%";
+  } else {
+    const used = Math.min(me.messages_used, me.free_total);
+    $("quota-lbl").textContent = L().quota;
+    $("quota-num").textContent = `${used} / ${me.free_total}`;
+    $("quota-bar").style.width = (used / me.free_total * 100) + "%";
+  }
+
+  cards = [...me.words];
+  cardIdx = 0;
+  const hasCards = cards.length > 0;
+  $("fc-ui").style.display = hasCards ? "block" : "none";
+  $("fc-empty").style.display = hasCards ? "none" : "block";
+  if (hasCards) showCard(); else $("fc-empty-text").textContent = L().no_words;
+  $("fc-back-tag").textContent = lang.toUpperCase();
+
+  $("level-chips").innerHTML = me.levels.map(l =>
+    `<div class="chip ${l === me.level ? "on" : ""}" onclick="setLevel('${l}')" role="button">${l}</div>`).join("");
+  $("persona-list").innerHTML = me.personas.map(p =>
+    `<div class="row ${p.key === me.persona ? "on" : ""}" onclick="setPersona('${p.key}')" role="button">
+       <span>${p.label}</span>
+       <span class="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+     </div>`).join("");
+  $("voice-toggle").checked = me.voice_replies;
+  $("lang-uz").classList.toggle("on", lang === "uz");
+  $("lang-ru").classList.toggle("on", lang === "ru");
+
+  const state = $("premium-state");
+  if (me.premium) {
+    state.innerHTML = `<div class="active-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <span>${L().active(me.premium_until)}</span></div>`;
+  } else {
+    state.innerHTML = `<button onclick="buy()">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L21 9.27l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.87l-5-4.6 6.1-1.01z"/></svg>
+      ${L().buy(me.premium_price)}</button>`;
+  }
+}
+
+/* flashcards */
+function showCard() {
+  const c = cards[cardIdx];
+  $("fc").classList.remove("flipped");
+  $("fc-front").textContent = c.word;
+  $("fc-back").textContent = c.translation;
+  $("fc-counter").textContent = (cardIdx + 1) + " / " + cards.length;
+  $("fc-bar").style.width = ((cardIdx + 1) / cards.length * 100) + "%";
+}
+function flip() { $("fc").classList.toggle("flipped"); tg.HapticFeedback?.impactOccurred("light"); }
+function nextCard() { cardIdx = (cardIdx + 1) % cards.length; showCard(); tg.HapticFeedback?.selectionChanged(); }
+function prevCard() { cardIdx = (cardIdx - 1 + cards.length) % cards.length; showCard(); tg.HapticFeedback?.selectionChanged(); }
+function shuffleCards() {
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+  cardIdx = 0; showCard();
+  tg.HapticFeedback?.impactOccurred("medium");
+}
+$("fc").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+
+/* settings */
+async function saveSettings(patch) {
+  Object.assign(me, patch);
+  render();
+  tg.HapticFeedback?.selectionChanged();
+  try { await api("/api/settings", { method: "POST", body: JSON.stringify(patch) }); }
+  catch (e) { tg.showAlert(L().err_save); }
+}
+function setLevel(l) { saveSettings({ level: l }); }
+function setPersona(p) { saveSettings({ persona: p }); }
+function setLang(l) { saveSettings({ ui_lang: l }); }
+$("voice-toggle").addEventListener("change", e => saveSettings({ voice_replies: e.target.checked }));
+
+/* premium */
+async function buy() {
+  try {
+    const { link } = await api("/api/invoice", { method: "POST", body: "{}" });
+    tg.openInvoice(link, async status => {
+      if (status === "paid") {
+        tg.HapticFeedback?.notificationOccurred("success");
+        me = await api("/api/me");
+        render();
+      }
+    });
+  } catch (e) { tg.showAlert(L().err_invoice); }
+}
+
+/* navigation */
+document.querySelectorAll("nav button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("on"));
+    btn.classList.add("on");
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    $("page-" + btn.dataset.page).classList.add("active");
+    tg.HapticFeedback?.selectionChanged();
+  });
+});
+
+async function boot() {
+  try {
+    me = await api("/api/me");
+    $("loading").style.display = "none";
+    $("page-progress").classList.add("active");
+    render();
+  } catch (e) {
+    const msg = (I18N[lang] || I18N.uz);
+    $("loading").innerHTML = `<div class="empty">${msg.err_load}<br><br>
+      <button class="ghost" style="margin:0 auto" onclick="boot()">${msg.retry}</button></div>`;
+  }
+}
+boot();
+</script>
+</body>
+</html>
