@@ -281,6 +281,30 @@
   @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
   @media (prefers-reduced-motion: reduce) { .float { animation: none; } }
 
+  /* sticky Telegram button (bottom-right, always visible) */
+  .tg-fab {
+    position: fixed;
+    right: max(20px, env(safe-area-inset-right));
+    bottom: max(20px, env(safe-area-inset-bottom));
+    z-index: 200;
+    width: 60px; height: 60px; border-radius: 50%;
+    background: #229ED9; color: #fff;
+    display: grid; place-items: center;
+    box-shadow: 0 10px 26px -6px rgba(34, 158, 217, 0.65);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .tg-fab::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    box-shadow: 0 0 0 0 rgba(34, 158, 217, 0.5);
+    animation: fabpulse 2.2s ease-out infinite;
+  }
+  @keyframes fabpulse { to { box-shadow: 0 0 0 16px rgba(34, 158, 217, 0); } }
+  .tg-fab svg { width: 30px; height: 30px; transform: translateX(-1px); }
+  .tg-fab:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 16px 34px -6px rgba(34, 158, 217, 0.75); }
+  .tg-fab:active { transform: scale(.96); }
+  @media (min-width: 640px) { .tg-fab { width: 64px; height: 64px; } .tg-fab svg { width: 32px; height: 32px; } }
+  @media (prefers-reduced-motion: reduce) { .tg-fab, .tg-fab:hover { transition: none; transform: none; } .tg-fab::after { animation: none; } }
+
   /* responsive */
   @media (min-width: 640px) {
     .cards { grid-template-columns: repeat(2, 1fr); }
@@ -519,6 +543,11 @@
   </div>
 </footer>
 
+<!-- Sticky Telegram button — always visible, opens the bot -->
+<a class="tg-fab cta" href="#" aria-label="Telegram'da ochish" title="Telegram">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.5 20c-.2 1.1-.9 1.4-1.9.9l-5.2-3.8-2.5 2.4c-.3.3-.5.5-1 .5l.4-5.3L17.4 6c.4-.4-.1-.6-.6-.2L6.3 12.6l-5.2-1.6c-1.1-.4-1.1-1.1.2-1.7L20.5 2.7c.9-.3 1.7.2 1.4 1.6z"/></svg>
+</a>
+
 <script>
   // ====== CONFIG — change bot username / campaign tag here ======
   const BOT_URL = "https://t.me/RuslyAI_bot?start=instagram";
@@ -592,6 +621,8 @@
     document.title = T.title[i];
     document.querySelectorAll(".lang-toggle button").forEach(b =>
       b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false"));
+    const fab = document.querySelector(".tg-fab");
+    if (fab) fab.setAttribute("aria-label", i === 1 ? "Открыть в Telegram" : "Telegram'da ochish");
     try { localStorage.setItem("rusly-lang", lang); } catch (e) {}
   }
   document.querySelectorAll(".lang-toggle button").forEach(b =>
