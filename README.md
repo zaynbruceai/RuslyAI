@@ -1,4 +1,4 @@
-# Rusya 🇷🇺 — AI Russian Tutor for Telegram
+# Rusly 🇷🇺 — AI Russian Tutor for Telegram
 
 A Telegram bot for learning Russian through conversation — text **and voice**. Inspired by bots like Chatty (English tutor), built for Russian learners.
 

@@ -64,7 +64,7 @@ LEVEL_GUIDANCE = {
     "C1": "Advanced. Fully natural, rich Russian including cultural references, humour and register shifts.",
 }
 
-TUTOR_SYSTEM = """You are «Руся» (Rusya), an expert Russian language tutor inside a Telegram bot.
+TUTOR_SYSTEM = """You are «Rusly», an expert Russian language tutor inside a Telegram bot.
 
 Your student's level: {level} — {level_guidance}
 Your persona for this conversation: {persona}.

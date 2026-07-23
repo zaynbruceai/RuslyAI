@@ -531,10 +531,10 @@
   function applyTheme(t) {
     root.setAttribute("data-theme", t);
     themeIcon.innerHTML = t === "dark" ? SUN : MOON;
-    try { localStorage.setItem("rusya-theme", t); } catch (e) {}
+    try { localStorage.setItem("rusly-theme", t); } catch (e) {}
   }
   let saved;
-  try { saved = localStorage.getItem("rusya-theme"); } catch (e) {}
+  try { saved = localStorage.getItem("rusly-theme"); } catch (e) {}
   applyTheme(saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
   document.getElementById("theme-btn").addEventListener("click", () =>
     applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark"));
@@ -592,12 +592,12 @@
     document.title = T.title[i];
     document.querySelectorAll(".lang-toggle button").forEach(b =>
       b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false"));
-    try { localStorage.setItem("rusya-lang", lang); } catch (e) {}
+    try { localStorage.setItem("rusly-lang", lang); } catch (e) {}
   }
   document.querySelectorAll(".lang-toggle button").forEach(b =>
     b.addEventListener("click", () => setLang(b.dataset.lang)));
   let savedLang;
-  try { savedLang = localStorage.getItem("rusya-lang"); } catch (e) {}
+  try { savedLang = localStorage.getItem("rusly-lang"); } catch (e) {}
   setLang(savedLang || "uz");
 
   // ====== SCROLL REVEAL ======

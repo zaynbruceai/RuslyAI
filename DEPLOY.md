@@ -1,4 +1,4 @@
-# Deploying Rusya to Railway
+# Deploying Rusly to Railway
 
 The bot runs one process that both polls Telegram and serves the Mini App on `$PORT`.
 Railway injects `PORT` and a public HTTPS domain automatically — no tunnel needed.
@@ -38,7 +38,7 @@ Railway injects `PORT` and a public HTTPS domain automatically — no tunnel nee
 6. **Deploy.** Watch the logs — you should see:
    ```
    Mini App server on http://0.0.0.0:8080
-   Rusya is running (LLM provider: ...)
+   Rusly is running (LLM provider: ...)
    Run polling for bot @RuslyAI_bot
    ```
 

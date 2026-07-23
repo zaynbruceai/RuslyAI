@@ -6,9 +6,9 @@ English entries are kept only as an internal fallback for t().
 
 STRINGS = {
     "choose_lang": {
-        "uz": "👋 Salom! Men <b>Rusya</b> — rus tili bo'yicha repetitoringizman.\n\nAvval izohlar va tushuntirishlar tilini tanlang:",
-        "ru": "👋 Привет! Я <b>Руся</b> — твой репетитор русского языка.\n\nСначала выбери язык интерфейса:",
-        "en": "👋 Hi! I'm <b>Rusya</b> — your Russian tutor.\n\nFirst, pick the language I should use for explanations:",
+        "uz": "👋 Salom! Men <b>Rusly</b> — rus tili bo'yicha repetitoringizman.\n\nAvval izohlar va tushuntirishlar tilini tanlang:",
+        "ru": "👋 Привет! Я <b>Rusly</b> — твой репетитор русского языка.\n\nСначала выбери язык интерфейса:",
+        "en": "👋 Hi! I'm <b>Rusly</b> — your Russian tutor.\n\nFirst, pick the language I should use for explanations:",
     },
     "choose_level": {
         "uz": "Ajoyib! Endi — rus tilini qanchalik bilasiz?",
@@ -47,7 +47,7 @@ STRINGS = {
     "limit_reached": {
         "uz": (
             "🔒 <b>{limit} ta bepul xabaringiz tugadi.</b>\n\n"
-            "Rus tilini tezroq o'rganishda davom eting — <b>Rusya Premium</b> bilan siz olasiz:\n\n"
+            "Rus tilini tezroq o'rganishda davom eting — <b>Rusly Premium</b> bilan siz olasiz:\n\n"
             "💬 <b>Cheksiz</b> matnli va ovozli suhbatlar — 24/7\n"
             "✏️ Har bir xatoning batafsil tahlili — kelishik, fe'l turi, so'z tartibi\n"
             "🗣 Ovozli mashq — rus tilida gapiring, jonli ovozda javob oling\n"
@@ -59,7 +59,7 @@ STRINGS = {
         ),
         "ru": (
             "🔒 <b>Твои {limit} бесплатных сообщений закончились.</b>\n\n"
-            "Продолжай учить русский быстрее — с <b>Rusya Premium</b> ты получишь:\n\n"
+            "Продолжай учить русский быстрее — с <b>Rusly Premium</b> ты получишь:\n\n"
             "💬 <b>Безлимитные</b> текстовые и голосовые диалоги — 24/7\n"
             "✏️ Подробный разбор каждой ошибки — падеж, вид глагола, порядок слов\n"
             "🗣 Голосовая практика — говори по-русски, слушай ответ живым голосом\n"
@@ -71,7 +71,7 @@ STRINGS = {
         ),
         "en": (
             "🔒 <b>Your {limit} free messages are used up.</b>\n\n"
-            "Keep learning Russian faster — with <b>Rusya Premium</b> you get:\n\n"
+            "Keep learning Russian faster — with <b>Rusly Premium</b> you get:\n\n"
             "💬 <b>Unlimited</b> text & voice conversations — 24/7\n"
             "✏️ Detailed analysis of every mistake — case, verb aspect, word order\n"
             "🗣 Voice practice — speak Russian, hear a reply in a real voice\n"
@@ -84,9 +84,9 @@ STRINGS = {
     },
     "premium_btn": {"uz": "⭐ Premium olish", "ru": "⭐ Оформить Premium", "en": "⭐ Get Premium"},
     "premium_title": {
-        "uz": "Rusya Premium — 30 kun",
-        "ru": "Rusya Premium — 30 дней",
-        "en": "Rusya Premium — 30 days",
+        "uz": "Rusly Premium — 30 kun",
+        "ru": "Rusly Premium — 30 дней",
+        "en": "Rusly Premium — 30 days",
     },
     "premium_desc": {
         "uz": "30 kun: cheksiz suhbatlar, ovozli mashq, batafsil xato tahlili, so'z kartochkalari va barcha personajlar.",
@@ -131,9 +131,9 @@ STRINGS = {
         "en": "🎙 That voice message is too long — please keep it under 2 minutes.",
     },
     "app_text": {
-        "uz": "📱 <b>Rusya ilovasi</b> — natijalar, so'z kartochkalari, sozlamalar va Premium bir joyda:",
-        "ru": "📱 <b>Приложение Rusya</b> — прогресс, карточки со словами, настройки и Premium в одном месте:",
-        "en": "📱 <b>Rusya App</b> — your progress, word flashcards, settings and Premium in one place:",
+        "uz": "📱 <b>Rusly ilovasi</b> — natijalar, so'z kartochkalari, sozlamalar va Premium bir joyda:",
+        "ru": "📱 <b>Приложение Rusly</b> — прогресс, карточки со словами, настройки и Premium в одном месте:",
+        "en": "📱 <b>Rusly App</b> — your progress, word flashcards, settings and Premium in one place:",
     },
     "app_open": {"uz": "🚀 Ilovani ochish", "ru": "🚀 Открыть приложение", "en": "🚀 Open app"},
     "app_disabled": {

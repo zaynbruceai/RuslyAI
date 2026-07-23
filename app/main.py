@@ -59,7 +59,7 @@ async def main() -> None:
 
     nudge_task = asyncio.create_task(nudge_loop(bot)) if settings.nudges_enabled else None
 
-    logging.info("Rusya is running (LLM provider: %s)", settings.llm_provider)
+    logging.info("Rusly is running (LLM provider: %s)", settings.llm_provider)
     try:
         await dp.start_polling(bot)
     finally:

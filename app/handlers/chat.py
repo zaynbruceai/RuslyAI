@@ -99,7 +99,7 @@ async def _handle_turn(
         try:
             audio = await synthesize(reply.reply)
             ext = "mp3" if settings.tts_provider == "elevenlabs" else "ogg"
-            await message.answer_voice(BufferedInputFile(audio, filename=f"rusya.{ext}"))
+            await message.answer_voice(BufferedInputFile(audio, filename=f"rusly.{ext}"))
         except Exception:
             log.exception("TTS failed for user %s", user.id)
 
