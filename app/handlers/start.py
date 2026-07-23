@@ -13,7 +13,7 @@ router = Router(name="start")
 
 @router.message(Command("app"))
 async def cmd_app(message: Message, user: User) -> None:
-    if not settings.public_webapp_url:
+    if not settings.mini_app_url:
         await message.answer(t("app_disabled", user.ui_lang))
         return
     kb = InlineKeyboardMarkup(
@@ -21,7 +21,7 @@ async def cmd_app(message: Message, user: User) -> None:
             [
                 InlineKeyboardButton(
                     text=t("app_open", user.ui_lang),
-                    web_app=WebAppInfo(url=settings.public_webapp_url),
+                    web_app=WebAppInfo(url=settings.mini_app_url),
                 )
             ]
         ]

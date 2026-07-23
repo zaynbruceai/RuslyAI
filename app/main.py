@@ -50,10 +50,10 @@ async def main() -> None:
     await bot.set_my_commands(COMMANDS)
 
     runner = await start_webapp(bot)
-    if settings.public_webapp_url:
+    if settings.mini_app_url:
         await bot.set_chat_menu_button(
             menu_button=MenuButtonWebApp(
-                text="App", web_app=WebAppInfo(url=settings.public_webapp_url)
+                text="App", web_app=WebAppInfo(url=settings.mini_app_url)
             )
         )
 

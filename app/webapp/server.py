@@ -18,6 +18,8 @@ from app.webapp.auth import validate_init_data
 log = logging.getLogger(__name__)
 
 STATIC_DIR = Path(__file__).parent / "static"
+# Marketing landing page lives at the repo root (/website); the Docker image copies it in.
+LANDING_FILE = Path(__file__).resolve().parent.parent.parent / "website" / "index.html"
 
 
 @web.middleware
@@ -48,7 +50,15 @@ async def auth_middleware(request: web.Request, handler):
     return await handler(request)
 
 
-async def index(request: web.Request) -> web.FileResponse:
+async def landing(request: web.Request) -> web.FileResponse:
+    """Public marketing page at the root URL (the Instagram link)."""
+    if LANDING_FILE.exists():
+        return web.FileResponse(LANDING_FILE)
+    return web.FileResponse(STATIC_DIR / "index.html")
+
+
+async def mini_app(request: web.Request) -> web.FileResponse:
+    """Telegram Mini App shell, served at /app (its /api calls are authenticated)."""
     return web.FileResponse(STATIC_DIR / "index.html")
 
 
@@ -121,7 +131,8 @@ async def api_invoice(request: web.Request) -> web.Response:
 def create_webapp(bot: Bot) -> web.Application:
     app = web.Application(middlewares=[security_headers_middleware, auth_middleware])
     app["bot"] = bot
-    app.router.add_get("/", index)
+    app.router.add_get("/", landing)
+    app.router.add_get("/app", mini_app)
     app.router.add_get("/api/me", api_me)
     app.router.add_post("/api/settings", api_settings)
     app.router.add_post("/api/invoice", api_invoice)

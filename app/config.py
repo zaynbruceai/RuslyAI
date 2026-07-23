@@ -80,5 +80,11 @@ class Settings(BaseSettings):
         domain = os.environ.get("RAILWAY_PUBLIC_DOMAIN", "")
         return f"https://{domain}" if domain else ""
 
+    @property
+    def mini_app_url(self) -> str:
+        """The Mini App is served under /app; the root URL hosts the marketing page."""
+        base = self.public_webapp_url
+        return f"{base}/app" if base else ""
+
 
 settings = Settings()
