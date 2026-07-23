@@ -6,7 +6,7 @@
   bot attribute Instagram signups via its /start deep-link payload).
   Deploy anywhere static: Railway, Netlify, GitHub Pages, Cloudflare Pages, etc.
 -->
-<html lang="uz" data-theme="light">
+<html lang="uz">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -44,25 +44,6 @@
     --radius: 16px; --radius-sm: 12px; --radius-pill: 999px;
     --maxw: 1120px;
   }
-  :root[data-theme="dark"] {
-    --bg: #0b1020;
-    --bg-alt: #111834;
-    --fg: #e7e9f5;
-    --muted: #a3aac2;
-    --primary: #818cf8;
-    --primary-2: #a78bfa;
-    --accent: #4ade80;
-    --accent-soft: #14351f;
-    --card: #131a33;
-    --border: #24304f;
-    --shadow: 0 16px 40px -18px rgba(0, 0, 0, 0.7);
-    --shadow-sm: 0 6px 18px -10px rgba(0, 0, 0, 0.6);
-    --ring: #a5b4fc;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme]) { color-scheme: dark; }
-  }
-
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -133,14 +114,6 @@
   .nav-links a.navlink { font-weight: 600; color: var(--muted); font-size: 15px; transition: color .2s; }
   .nav-links a.navlink:hover { color: var(--fg); }
   .nav-tools { display: flex; align-items: center; gap: 10px; }
-  .icon-btn {
-    width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border);
-    background: var(--card); color: var(--fg); cursor: pointer; display: grid; place-items: center;
-    transition: border-color .2s, transform .15s;
-  }
-  .icon-btn:hover { border-color: var(--primary); }
-  .icon-btn:active { transform: scale(.94); }
-  .icon-btn svg { width: 20px; height: 20px; }
   .lang-toggle { display: flex; border: 1px solid var(--border); border-radius: var(--radius-pill); overflow: hidden; background: var(--card); }
   .lang-toggle button {
     font-family: var(--font-head); font-weight: 800; font-size: 13px; padding: 8px 13px;
@@ -338,9 +311,6 @@
         <button data-lang="uz" aria-pressed="true">UZ</button>
         <button data-lang="ru" aria-pressed="false">RU</button>
       </div>
-      <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">
-        <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
-      </button>
       <a class="btn btn-primary hide-mobile cta" href="#" data-i18n="nav_cta">Boshlash</a>
     </div>
   </div>
@@ -552,21 +522,6 @@
   // ====== CONFIG — change bot username / campaign tag here ======
   const BOT_URL = "https://t.me/RuslyAI_bot?start=instagram";
   document.querySelectorAll("a.cta").forEach(a => { a.href = BOT_URL; a.target = "_blank"; a.rel = "noopener"; });
-
-  // ====== THEME ======
-  const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
-  const MOON = '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>';
-  const root = document.documentElement, themeIcon = document.getElementById("theme-icon");
-  function applyTheme(t) {
-    root.setAttribute("data-theme", t);
-    themeIcon.innerHTML = t === "dark" ? SUN : MOON;
-    try { localStorage.setItem("rusly-theme", t); } catch (e) {}
-  }
-  let saved;
-  try { saved = localStorage.getItem("rusly-theme"); } catch (e) {}
-  applyTheme(saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
-  document.getElementById("theme-btn").addEventListener("click", () =>
-    applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark"));
 
   // ====== I18N (Uzbek default, Russian toggle) ======
   const I18N = {
