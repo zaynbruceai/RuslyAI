@@ -11,7 +11,8 @@ from aiogram.types import Message
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
-from app.db import User, grant_premium
+from app.db import User, get_admin_stats, grant_premium
+from sqlalchemy.ext.asyncio import AsyncSession
 
 log = logging.getLogger(__name__)
 router = Router(name="admin")
@@ -59,3 +60,27 @@ async def cmd_grant(
         f"active until <b>{until}</b>."
     )
     log.info("Admin %s granted %d days premium to %s", user.id, days, target_id)
+
+
+@router.message(Command("adminstats"))
+async def cmd_adminstats(message: Message, user: User, session: AsyncSession) -> None:
+    if not _is_admin(user.id):
+        return
+    s = await get_admin_stats(session)
+    # Conversion = paid / onboarded (users who actually tried the bot).
+    conv = (s["paid"] / s["onboarded"] * 100) if s["onboarded"] else 0.0
+    stars = s["total_stars"]
+    usd = stars * 0.011  # ~blended Telegram Stars payout ($0.009 mobile–$0.013 desktop)
+    sources = "\n".join(f"  • {src}: {cnt}" for src, cnt in sorted(
+        s["by_source"].items(), key=lambda kv: kv[1], reverse=True)) or "  • —"
+    await message.answer(
+        "📊 <b>Admin — metrics</b>\n\n"
+        f"👥 Total users: <b>{s['total']}</b>\n"
+        f"🚀 Onboarded (sent ≥1 msg): <b>{s['onboarded']}</b>\n"
+        f"🟢 Active today: <b>{s['active_today']}</b>\n"
+        f"⭐ Premium now: <b>{s['premium_now']}</b>\n"
+        f"💳 Ever paid: <b>{s['paid']}</b>\n"
+        f"📈 Conversion (paid/onboarded): <b>{conv:.1f}%</b>\n"
+        f"💰 Revenue: <b>{stars} ⭐</b> (≈ ${usd:,.0f})\n\n"
+        f"<b>Paid by source:</b>\n{sources}"
+    )

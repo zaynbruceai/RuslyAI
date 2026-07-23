@@ -1,5 +1,5 @@
 from aiogram import F, Router
-from aiogram.filters import Command, CommandStart
+from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message, WebAppInfo
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -30,7 +30,14 @@ async def cmd_app(message: Message, user: User) -> None:
 
 
 @router.message(CommandStart())
-async def cmd_start(message: Message, user: User) -> None:
+async def cmd_start(
+    message: Message, command: CommandObject, user: User, session: AsyncSession
+) -> None:
+    # Capture the /start deep-link payload once (e.g. t.me/RuslyAI_bot?start=instagram)
+    # for conversion attribution.
+    if command.args and not user.signup_source:
+        user.signup_source = command.args[:32]
+        await session.commit()
     await message.answer(t("choose_lang", user.ui_lang), reply_markup=lang_kb())
 
 

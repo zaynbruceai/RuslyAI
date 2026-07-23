@@ -14,7 +14,19 @@ class Settings(BaseSettings):
 
     free_total_messages: int = 5
     premium_price_stars: int = 250
-    premium_days: int = 30
+    premium_days: int = 30  # default grant length for admin /grant
+
+    # Premium plans — {days} for {stars} Telegram Stars. Structured so local card
+    # providers (Payme / Click / Uzcard / Humo) can reuse the same day-grants later.
+    plan_weekly_days: int = 7
+    plan_weekly_stars: int = 199
+    plan_monthly_days: int = 30
+    plan_monthly_stars: int = 699
+    plan_quarterly_days: int = 90
+    plan_quarterly_stars: int = 1799
+
+    # Fair-use: max voice replies per day (abuse protection). Text stays unlimited.
+    voice_daily_cap: int = 25
 
     # Comma-separated Telegram user IDs allowed to run admin commands (e.g. /grant).
     admin_ids: str = ""

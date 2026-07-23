@@ -48,6 +48,13 @@ class User(Base):
     last_nudge: Mapped[dt.date | None] = mapped_column(Date, nullable=True)  # last re-engagement ping
     last_streak_celebrated: Mapped[int] = mapped_column(Integer, default=0)
     last_words_celebrated: Mapped[int] = mapped_column(Integer, default=0)
+    # Fair-use voice metering
+    voice_day: Mapped[dt.date | None] = mapped_column(Date, nullable=True)
+    voice_count: Mapped[int] = mapped_column(Integer, default=0)
+    # Growth / conversion analytics
+    signup_source: Mapped[str | None] = mapped_column(String(32), nullable=True)  # e.g. "instagram"
+    first_paid_at: Mapped[dt.datetime | None] = mapped_column(DateTime, nullable=True)
+    total_paid_stars: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[dt.datetime] = mapped_column(DateTime, server_default=func.now())
 
     @property
@@ -87,6 +94,11 @@ def _migrate(conn) -> None:
         "last_nudge": "DATE",
         "last_streak_celebrated": "INTEGER DEFAULT 0",
         "last_words_celebrated": "INTEGER DEFAULT 0",
+        "voice_day": "DATE",
+        "voice_count": "INTEGER DEFAULT 0",
+        "signup_source": "VARCHAR(32)",
+        "first_paid_at": "TIMESTAMP",
+        "total_paid_stars": "INTEGER DEFAULT 0",
     }
     for name, ddl in additions.items():
         if name not in existing:
@@ -130,6 +142,69 @@ async def grant_premium(session: AsyncSession, user_id: int, days: int) -> User 
     user.premium_until = base + dt.timedelta(days=days)
     await session.commit()
     return user
+
+
+async def credit_plan(session: AsyncSession, user: User, plan) -> None:
+    """Apply a purchased plan (any payment provider): extend premium by plan.days
+    and record revenue for conversion analytics. `plan` is any object exposing
+    `.days` and `.stars` (see app.plans.Plan)."""
+    now = dt.datetime.utcnow()
+    base = user.premium_until if (user.premium_until and user.premium_until > now) else now
+    user.premium_until = base + dt.timedelta(days=plan.days)
+    if user.first_paid_at is None:
+        user.first_paid_at = now
+    user.total_paid_stars = (user.total_paid_stars or 0) + plan.stars
+    await session.commit()
+
+
+async def check_and_increment_voice(session: AsyncSession, user: User, cap: int) -> bool:
+    """Fair-use meter for voice messages. Returns True (and counts it) if under the
+    daily cap; False if the cap is hit. Text messages are never metered."""
+    today = dt.date.today()
+    if user.voice_day != today:
+        user.voice_day = today
+        user.voice_count = 0
+    if (user.voice_count or 0) >= cap:
+        return False
+    user.voice_count = (user.voice_count or 0) + 1
+    await session.commit()
+    return True
+
+
+async def get_admin_stats(session: AsyncSession) -> dict:
+    now = dt.datetime.utcnow()
+    today = dt.date.today()
+
+    def _count(*where):
+        return select(func.count()).select_from(User).where(*where)
+
+    total = (await session.execute(select(func.count()).select_from(User))).scalar_one()
+    onboarded = (await session.execute(_count(User.messages_used > 0))).scalar_one()
+    paid = (await session.execute(_count(User.first_paid_at.is_not(None)))).scalar_one()
+    premium_now = (
+        await session.execute(_count(User.premium_until.is_not(None), User.premium_until > now))
+    ).scalar_one()
+    active_today = (await session.execute(_count(User.last_active == today))).scalar_one()
+    total_stars = (
+        await session.execute(select(func.coalesce(func.sum(User.total_paid_stars), 0)))
+    ).scalar_one()
+    rows = (
+        await session.execute(
+            select(User.signup_source, func.count())
+            .where(User.first_paid_at.is_not(None))
+            .group_by(User.signup_source)
+        )
+    ).all()
+    by_source = {(src or "direct"): cnt for src, cnt in rows}
+    return {
+        "total": total,
+        "onboarded": onboarded,
+        "paid": paid,
+        "premium_now": premium_now,
+        "active_today": active_today,
+        "total_stars": total_stars,
+        "by_source": by_source,
+    }
 
 
 async def add_message(session: AsyncSession, user_id: int, role: str, content: str) -> None:

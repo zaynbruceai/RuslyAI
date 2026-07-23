@@ -10,6 +10,7 @@ from app.config import settings
 from app.db import (
     User,
     add_message,
+    check_and_increment_voice,
     check_streak_milestone,
     check_words_milestone,
     get_history,
@@ -17,7 +18,7 @@ from app.db import (
     save_words,
 )
 from app.i18n import t
-from app.keyboards import premium_kb, suggestions_kb
+from app.keyboards import plans_kb, suggestions_kb
 from app.services.stt import transcribe
 from app.services.tts import synthesize
 from app.services.tutor import TutorReply, ask_tutor
@@ -33,14 +34,8 @@ async def _check_limit(message: Message, user: User, session: AsyncSession) -> b
         return True
     if user.messages_used >= settings.free_total_messages:
         await message.answer(
-            t(
-                "limit_reached",
-                user.ui_lang,
-                limit=settings.free_total_messages,
-                price=settings.premium_price_stars,
-                days=settings.premium_days,
-            ),
-            reply_markup=premium_kb(user.ui_lang),
+            t("limit_reached", user.ui_lang, limit=settings.free_total_messages),
+            reply_markup=plans_kb(user.ui_lang),
         )
         return False
     return True
@@ -121,6 +116,10 @@ async def on_voice(message: Message, bot: Bot, user: User, session: AsyncSession
         await message.answer(t("voice_too_long", user.ui_lang))
         return
     if not await _check_limit(message, user, session):
+        return
+    # Fair-use voice cap (protects API margins). Text stays unlimited.
+    if not await check_and_increment_voice(session, user, settings.voice_daily_cap):
+        await message.answer(t("voice_cap_reached", user.ui_lang, cap=settings.voice_daily_cap))
         return
 
     await bot.send_chat_action(message.chat.id, "record_voice")

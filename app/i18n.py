@@ -54,8 +54,7 @@ STRINGS = {
             "📖 Yangi so'zlar avtomatik saqlanadi — kartochkalar bilan takrorlang\n"
             "🎭 Barcha personajlar — do'st, qattiqqo'l o'qituvchi, barista, psixolog\n"
             "📊 Progress kuzatuvi — ketma-ket kunlar, statistika, so'zlar\n\n"
-            "⭐ Atigi <b>{price} Stars</b> — {days} kun\n\n"
-            "Davom etish uchun pastdagi tugmani bosing 👇"
+            "Quyidan o'zingizga mos rejani tanlang 👇"
         ),
         "ru": (
             "🔒 <b>Твои {limit} бесплатных сообщений закончились.</b>\n\n"
@@ -66,8 +65,7 @@ STRINGS = {
             "📖 Новые слова сохраняются автоматически — повторяй по карточкам\n"
             "🎭 Все персонажи — друг, строгий учитель, бариста, психолог\n"
             "📊 Отслеживание прогресса — дни подряд, статистика, слова\n\n"
-            "⭐ Всего <b>{price} Stars</b> — {days} дней\n\n"
-            "Нажми кнопку ниже, чтобы продолжить 👇"
+            "Выбери подходящий тариф ниже 👇"
         ),
         "en": (
             "🔒 <b>Your {limit} free messages are used up.</b>\n\n"
@@ -78,9 +76,39 @@ STRINGS = {
             "📖 New words saved automatically — review them as flashcards\n"
             "🎭 All personas — friend, strict teacher, barista, psychologist\n"
             "📊 Progress tracking — day streaks, stats, saved words\n\n"
-            "⭐ Just <b>{price} Stars</b> — {days} days\n\n"
-            "Tap the button below to continue 👇"
+            "Pick the plan that suits you 👇"
         ),
+    },
+    "choose_plan": {
+        "uz": "⭐ <b>Rusly Premium</b>\nO'zingizga mos rejani tanlang — cheksiz matn va ovozli mashq:",
+        "ru": "⭐ <b>Rusly Premium</b>\nВыбери подходящий тариф — безлимитный текст и голос:",
+        "en": "⭐ <b>Rusly Premium</b>\nPick a plan — unlimited text and voice practice:",
+    },
+    "plan_weekly_btn": {"uz": "📅 Haftalik — {stars} ⭐", "ru": "📅 Неделя — {stars} ⭐", "en": "📅 Weekly — {stars} ⭐"},
+    "plan_monthly_btn": {"uz": "⭐ Oylik — {stars} ⭐ (ommabop)", "ru": "⭐ Месяц — {stars} ⭐ (популярно)", "en": "⭐ Monthly — {stars} ⭐ (popular)"},
+    "plan_quarterly_btn": {"uz": "💎 3 oy — {stars} ⭐ (arzon)", "ru": "💎 3 месяца — {stars} ⭐ (выгодно)", "en": "💎 3 months — {stars} ⭐ (best value)"},
+    "plan_weekly_title": {"uz": "Rusly Premium — 1 hafta", "ru": "Rusly Premium — 1 неделя", "en": "Rusly Premium — 1 week"},
+    "plan_monthly_title": {"uz": "Rusly Premium — 1 oy", "ru": "Rusly Premium — 1 месяц", "en": "Rusly Premium — 1 month"},
+    "plan_quarterly_title": {"uz": "Rusly Premium — 3 oy", "ru": "Rusly Premium — 3 месяца", "en": "Rusly Premium — 3 months"},
+    "plan_weekly_desc": {
+        "uz": "7 kun: cheksiz suhbatlar, ovozli mashq, xato tahlili, so'z kartochkalari.",
+        "ru": "7 дней: безлимитные диалоги, голос, разбор ошибок, карточки слов.",
+        "en": "7 days: unlimited chats, voice, error analysis, word flashcards.",
+    },
+    "plan_monthly_desc": {
+        "uz": "30 kun: cheksiz suhbatlar, ovozli mashq, batafsil xato tahlili, so'z kartochkalari va barcha personajlar.",
+        "ru": "30 дней: безлимитные диалоги, голос, подробный разбор ошибок, карточки слов и все персонажи.",
+        "en": "30 days: unlimited chats, voice, detailed error analysis, word flashcards and all personas.",
+    },
+    "plan_quarterly_desc": {
+        "uz": "90 kun eng arzon narxda: cheksiz suhbatlar, ovozli mashq, xato tahlili va barcha imkoniyatlar.",
+        "ru": "90 дней по лучшей цене: безлимитные диалоги, голос, разбор ошибок и все возможности.",
+        "en": "90 days at the best price: unlimited chats, voice, error analysis and everything included.",
+    },
+    "voice_cap_reached": {
+        "uz": "🎙 Bugungi <b>{cap} ta ovozli xabar</b> chegarasiga yetdingiz. Matn bilan cheksiz davom etishingiz mumkin — ovoz ertaga yana ochiladi 😊",
+        "ru": "🎙 Ты достиг дневного лимита в <b>{cap} голосовых</b>. Текстом можно продолжать без ограничений — голос снова откроется завтра 😊",
+        "en": "🎙 You've hit today's limit of <b>{cap} voice messages</b>. Keep going with text (unlimited) — voice resets tomorrow 😊",
     },
     "premium_btn": {"uz": "⭐ Premium olish", "ru": "⭐ Оформить Premium", "en": "⭐ Get Premium"},
     "premium_title": {

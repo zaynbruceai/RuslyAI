@@ -7,6 +7,7 @@ from aiogram.types import (
 )
 
 from app.i18n import t
+from app.plans import PLAN_ORDER, PLANS
 from app.prompts import LEVELS, PERSONAS
 
 
@@ -58,12 +59,18 @@ def settings_kb(ui_lang: str) -> InlineKeyboardMarkup:
     )
 
 
-def premium_kb(ui_lang: str) -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [InlineKeyboardButton(text=t("premium_btn", ui_lang), callback_data="premium:buy")]
+def plans_kb(ui_lang: str) -> InlineKeyboardMarkup:
+    """One button per premium plan, e.g. '📅 Weekly — 199 ⭐'. Callback: buy:<plan_id>."""
+    rows = [
+        [
+            InlineKeyboardButton(
+                text=t(f"plan_{pid}_btn", ui_lang, stars=PLANS[pid].stars),
+                callback_data=f"buy:{pid}",
+            )
         ]
-    )
+        for pid in PLAN_ORDER
+    ]
+    return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 def suggestions_kb(phrases: list[str]):

@@ -12,6 +12,7 @@ from aiohttp import web
 from app.config import settings
 from app.db import SessionMaker, get_or_create_user, get_stats, get_words
 from app.i18n import t
+from app.plans import DEFAULT_PLAN, PLANS
 from app.prompts import LEVELS, PERSONAS
 from app.webapp.auth import validate_init_data
 
@@ -81,7 +82,7 @@ async def api_me(request: web.Request) -> web.Response:
             "free_total": settings.free_total_messages,
             "premium": user.is_premium,
             "premium_until": user.premium_until.strftime("%d.%m.%Y") if user.is_premium else None,
-            "premium_price": settings.premium_price_stars,
+            "premium_price": PLANS[DEFAULT_PLAN].stars,
             "words": [{"word": w.word, "translation": w.translation} for w in words],
             "levels": LEVELS,
             "personas": [
@@ -118,12 +119,14 @@ async def api_invoice(request: web.Request) -> web.Response:
     async with SessionMaker() as session:
         user = await get_or_create_user(session, request["tg_user"])
 
+    plan = PLANS[DEFAULT_PLAN]
+    title = t(f"plan_{plan.id}_title", user.ui_lang)
     link = await bot.create_invoice_link(
-        title=t("premium_title", user.ui_lang),
-        description=t("premium_desc", user.ui_lang),
-        payload="premium_30d",
+        title=title,
+        description=t(f"plan_{plan.id}_desc", user.ui_lang),
+        payload=plan.payload,
         currency="XTR",
-        prices=[LabeledPrice(label=t("premium_title", user.ui_lang), amount=settings.premium_price_stars)],
+        prices=[LabeledPrice(label=title, amount=plan.stars)],
     )
     return web.json_response({"link": link})
 
