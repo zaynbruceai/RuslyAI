@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import logging
 
 from sqlalchemy import (
     BigInteger,
@@ -14,6 +15,7 @@ from sqlalchemy import (
     Text,
     func,
     inspect,
+    literal,
     or_,
     select,
     text,
@@ -22,6 +24,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.config import settings
+
+log = logging.getLogger(__name__)
 
 engine = create_async_engine(settings.sqlalchemy_url)
 SessionMaker = async_sessionmaker(engine, expire_on_commit=False)
@@ -136,23 +140,44 @@ STREAK_MILESTONES = {3, 7, 14, 30, 50, 100, 200, 365}
 WORD_MILESTONES = [10, 25, 50, 100, 200, 350, 500, 1000]
 
 
+# Columns added to `users` after the first release, as (type, default). The DDL is
+# compiled per dialect at run time rather than hand-written, because the two
+# backends disagree on the details — a boolean default has to render as FALSE on
+# Postgres and 0 on SQLite, and getting it wrong aborts the whole migration
+# transaction and with it the bot's startup.
+USER_COLUMN_ADDITIONS: list[tuple[str, object, object]] = [
+    ("last_nudge", Date(), None),
+    ("last_streak_celebrated", Integer(), 0),
+    ("last_words_celebrated", Integer(), 0),
+    ("voice_day", Date(), None),
+    ("voice_count", Integer(), 0),
+    ("signup_source", String(32), None),
+    ("first_paid_at", DateTime(), None),
+    ("total_paid_stars", Integer(), 0),
+    ("level_locked", Boolean(), False),
+]
+
+
+def _add_column_ddl(dialect, name: str, type_, default) -> str:
+    """ALTER TABLE statement for one added column, in this dialect's spelling."""
+    ddl = f"ALTER TABLE users ADD COLUMN {name} {type_.compile(dialect=dialect)}"
+    if default is not None:
+        rendered = literal(default).compile(
+            dialect=dialect, compile_kwargs={"literal_binds": True}
+        )
+        ddl += f" DEFAULT {rendered}"
+    return ddl
+
+
 def _migrate(conn) -> None:
     """Add columns introduced after the first release (SQLite/Postgres safe)."""
     existing = {c["name"] for c in inspect(conn).get_columns("users")}
-    additions = {
-        "last_nudge": "DATE",
-        "last_streak_celebrated": "INTEGER DEFAULT 0",
-        "last_words_celebrated": "INTEGER DEFAULT 0",
-        "voice_day": "DATE",
-        "voice_count": "INTEGER DEFAULT 0",
-        "signup_source": "VARCHAR(32)",
-        "first_paid_at": "TIMESTAMP",
-        "total_paid_stars": "INTEGER DEFAULT 0",
-        "level_locked": "BOOLEAN DEFAULT 0",
-    }
-    for name, ddl in additions.items():
-        if name not in existing:
-            conn.execute(text(f"ALTER TABLE users ADD COLUMN {name} {ddl}"))
+    for name, type_, default in USER_COLUMN_ADDITIONS:
+        if name in existing:
+            continue
+        statement = _add_column_ddl(conn.dialect, name, type_, default)
+        log.info("Migrating: %s", statement)
+        conn.execute(text(statement))
 
 
 async def init_db() -> None:
