@@ -39,6 +39,9 @@ class User(Base):
     first_name: Mapped[str | None] = mapped_column(String(128), nullable=True)
     ui_lang: Mapped[str] = mapped_column(String(8), default="uz")
     level: Mapped[str] = mapped_column(String(4), default="A1")
+    # True once the student picks a level by hand — stops the silent auto-detection
+    # (see services.tutor level_estimate) from overriding their choice.
+    level_locked: Mapped[bool] = mapped_column(Boolean, default=False)
     persona: Mapped[str] = mapped_column(String(32), default="friend")
     voice_replies: Mapped[bool] = mapped_column(Boolean, default=True)
     premium_until: Mapped[dt.datetime | None] = mapped_column(DateTime, nullable=True)
@@ -82,6 +85,52 @@ class SavedWord(Base):
     created_at: Mapped[dt.datetime] = mapped_column(DateTime, server_default=func.now())
 
 
+class Turn(Base):
+    """One exchange (student message → Rusly reply), kept so the buttons under a
+    message can look their context back up later.
+
+    Telegram callback data is limited to 64 bytes, so the Explain / Score / Text /
+    Help buttons only carry this row's id; the heavy payloads (pronunciation
+    scores, coaching tips, translations) are generated on first tap and cached
+    here as JSON so a second tap is free.
+    """
+
+    __tablename__ = "turns"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id"), index=True)
+    user_text: Mapped[str] = mapped_column(Text)  # transcript for voice, typed text otherwise
+    reply: Mapped[str] = mapped_column(Text)  # Rusly's Russian reply
+    prompt: Mapped[str] = mapped_column(Text, default="")  # what Rusly said just before
+    correction: Mapped[str] = mapped_column(Text, default="")
+    explanation: Mapped[str] = mapped_column(Text, default="")
+    is_voice: Mapped[bool] = mapped_column(Boolean, default=False)
+    duration: Mapped[int] = mapped_column(Integer, default=0)  # voice length, seconds
+    # Kept so "Score" can re-download the recording from Telegram on demand
+    # instead of paying for pronunciation analysis on every voice message.
+    voice_file_id: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    score_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    coach_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    translation: Mapped[str | None] = mapped_column(Text, nullable=True)  # reply in ui_lang
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class WordDef(Base):
+    """Dictionary cache for tap-a-word lookups in the Mini App.
+
+    Definitions are level-independent, so one row per (word, ui_lang) serves every
+    student and keeps the tap instant after the first lookup.
+    """
+
+    __tablename__ = "word_defs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    word: Mapped[str] = mapped_column(String(128), index=True)
+    ui_lang: Mapped[str] = mapped_column(String(8))
+    payload: Mapped[str] = mapped_column(Text)  # JSON from services.coach.define_word
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, server_default=func.now())
+
+
 # Streak lengths (days) and vocabulary counts worth celebrating.
 STREAK_MILESTONES = {3, 7, 14, 30, 50, 100, 200, 365}
 WORD_MILESTONES = [10, 25, 50, 100, 200, 350, 500, 1000]
@@ -99,6 +148,7 @@ def _migrate(conn) -> None:
         "signup_source": "VARCHAR(32)",
         "first_paid_at": "TIMESTAMP",
         "total_paid_stars": "INTEGER DEFAULT 0",
+        "level_locked": "BOOLEAN DEFAULT 0",
     }
     for name, ddl in additions.items():
         if name not in existing:
@@ -114,10 +164,24 @@ async def init_db() -> None:
 # ---------------------------------------------------------------- repository
 
 
+def _guess_ui_lang(language_code: str | None) -> str:
+    """Interface language from the Telegram client, so nobody is asked to pick one.
+
+    Audience is Uzbek speakers learning Russian; many of them run Telegram in
+    Russian, so only an explicit Russian client gets the Russian UI.
+    """
+    return "ru" if (language_code or "").lower().startswith("ru") else "uz"
+
+
 async def get_or_create_user(session: AsyncSession, tg_user) -> User:
     user = await session.get(User, tg_user.id)
     if user is None:
-        user = User(id=tg_user.id, username=tg_user.username, first_name=tg_user.first_name)
+        user = User(
+            id=tg_user.id,
+            username=tg_user.username,
+            first_name=tg_user.first_name,
+            ui_lang=_guess_ui_lang(getattr(tg_user, "language_code", None)),
+        )
         session.add(user)
 
     today = dt.date.today()
@@ -255,6 +319,61 @@ async def save_words(session: AsyncSession, user_id: int, words: list[dict]) -> 
     if added:
         await session.commit()
     return added
+
+
+async def save_turn(
+    session: AsyncSession,
+    user_id: int,
+    user_text: str,
+    reply: str,
+    correction: str,
+    explanation: str,
+    is_voice: bool,
+    duration: int = 0,
+    voice_file_id: str | None = None,
+    prompt: str = "",
+) -> Turn:
+    turn = Turn(
+        user_id=user_id,
+        user_text=user_text,
+        reply=reply,
+        prompt=prompt,
+        correction=correction,
+        explanation=explanation,
+        is_voice=is_voice,
+        duration=duration,
+        voice_file_id=voice_file_id,
+    )
+    session.add(turn)
+    await session.commit()
+    return turn
+
+
+async def get_turn(session: AsyncSession, turn_id: int, user_id: int) -> Turn | None:
+    """Fetch a turn, but only if it belongs to this user (the id comes from a
+    client-supplied button / query string, so ownership must be re-checked)."""
+    turn = await session.get(Turn, turn_id)
+    return turn if turn is not None and turn.user_id == user_id else None
+
+
+async def set_turn_field(session: AsyncSession, turn: Turn, field: str, value: str) -> None:
+    setattr(turn, field, value)
+    await session.commit()
+
+
+async def get_cached_def(session: AsyncSession, word: str, ui_lang: str) -> str | None:
+    return (
+        await session.execute(
+            select(WordDef.payload)
+            .where(func.lower(WordDef.word) == word.lower(), WordDef.ui_lang == ui_lang)
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+
+
+async def cache_def(session: AsyncSession, word: str, ui_lang: str, payload: str) -> None:
+    session.add(WordDef(word=word, ui_lang=ui_lang, payload=payload))
+    await session.commit()
 
 
 async def get_words(session: AsyncSession, user_id: int, limit: int = 30) -> list[SavedWord]:

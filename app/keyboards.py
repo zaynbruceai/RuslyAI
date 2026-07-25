@@ -3,9 +3,10 @@ from aiogram.types import (
     InlineKeyboardMarkup,
     KeyboardButton,
     ReplyKeyboardMarkup,
-    ReplyKeyboardRemove,
+    WebAppInfo,
 )
 
+from app.config import settings
 from app.i18n import t
 from app.plans import PLAN_ORDER, PLANS
 from app.prompts import LEVELS, PERSONAS
@@ -44,16 +45,17 @@ def persona_kb(ui_lang: str) -> InlineKeyboardMarkup:
 
 def settings_kb(ui_lang: str) -> InlineKeyboardMarkup:
     labels = {
-        "uz": ("📶 Daraja", "🎭 Personaj", "🔊 Ovoz yoq/o'ch", "🧹 Suhbatni tozalash"),
-        "ru": ("📶 Уровень", "🎭 Персонаж", "🔊 Голос вкл/выкл", "🧹 Сбросить чат"),
-        "en": ("📶 Level", "🎭 Persona", "🔊 Voice on/off", "🧹 Reset chat"),
+        "uz": ("📶 Daraja", "🎭 Personaj", "🔊 Ovoz yoq/o'ch", "🌐 Til", "🧹 Suhbatni tozalash"),
+        "ru": ("📶 Уровень", "🎭 Персонаж", "🔊 Голос вкл/выкл", "🌐 Язык", "🧹 Сбросить чат"),
+        "en": ("📶 Level", "🎭 Persona", "🔊 Voice on/off", "🌐 Language", "🧹 Reset chat"),
     }
-    lvl, per, voice, reset = labels.get(ui_lang, labels["uz"])
+    lvl, per, voice, lang, reset = labels.get(ui_lang, labels["uz"])
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [InlineKeyboardButton(text=lvl, callback_data="settings:level")],
             [InlineKeyboardButton(text=per, callback_data="settings:persona")],
             [InlineKeyboardButton(text=voice, callback_data="settings:voice")],
+            [InlineKeyboardButton(text=lang, callback_data="settings:lang")],
             [InlineKeyboardButton(text=reset, callback_data="settings:reset")],
         ]
     )
@@ -73,18 +75,61 @@ def plans_kb(ui_lang: str) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
-def suggestions_kb(phrases: list[str]):
-    """Tappable quick-reply chips: tapping one sends it as the student's message.
+def hello_kb(ui_lang: str) -> ReplyKeyboardMarkup:
+    """The single tappable chip under the very first greeting.
 
-    Returns a ReplyKeyboardRemove when there's nothing to suggest, so stale
-    chips from a previous turn get cleared.
+    A new student shouldn't have to think of an opening line (or even type one) —
+    one tap and the conversation is already running.
     """
-    phrases = [p for p in (phrases or []) if p][:3]
-    if not phrases:
-        return ReplyKeyboardRemove()
     return ReplyKeyboardMarkup(
-        keyboard=[[KeyboardButton(text=p)] for p in phrases],
+        keyboard=[[KeyboardButton(text=t("hello_chip", ui_lang))]],
         resize_keyboard=True,
-        is_persistent=True,
-        input_field_placeholder="…",
+        one_time_keyboard=True,
+        input_field_placeholder=t("input_placeholder", ui_lang),
     )
+
+
+def _panel(view: str, turn_id: int) -> WebAppInfo | None:
+    """Mini App deep link for one of the per-message panels (see webapp/static)."""
+    base = settings.mini_app_url
+    return WebAppInfo(url=f"{base}?v={view}&t={turn_id}") if base else None
+
+
+def correction_kb(
+    turn_id: int, ui_lang: str, with_score: bool, with_explain: bool = True
+) -> InlineKeyboardMarkup | None:
+    """Buttons under a correction: the "why", and — for voice — the scorecard.
+
+    Flawless speech has nothing to explain, so it only gets the scorecard.
+    """
+    row = []
+    explain = _panel("explain", turn_id) if with_explain else None
+    if explain:
+        row.append(InlineKeyboardButton(text=t("btn_explain", ui_lang), web_app=explain))
+    score = _panel("score", turn_id) if with_score else None
+    if score:
+        row.append(InlineKeyboardButton(text=t("btn_score", ui_lang), web_app=score))
+    return InlineKeyboardMarkup(inline_keyboard=[row]) if row else None
+
+
+def reply_kb(
+    turn_id: int, ui_lang: str, voice: bool, help_used: bool = False
+) -> InlineKeyboardMarkup:
+    """Buttons under Rusly's reply.
+
+    After a voice reply, "Text" reveals the transcript in the Mini App (tap any
+    word for its meaning) — listening first, reading second. "Help" is always
+    there for students who don't know what to answer.
+    """
+    row = []
+    panel = _panel("text", turn_id)
+    if panel:
+        label = t("btn_text", ui_lang) if voice else t("btn_translate", ui_lang)
+        row.append(InlineKeyboardButton(text=label, web_app=panel))
+    row.append(
+        InlineKeyboardButton(
+            text=t("btn_help_done" if help_used else "btn_help", ui_lang),
+            callback_data=f"help:{turn_id}",
+        )
+    )
+    return InlineKeyboardMarkup(inline_keyboard=[row])

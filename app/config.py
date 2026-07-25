@@ -40,6 +40,17 @@ class Settings(BaseSettings):
 
     stt_model: str = "whisper-1"
 
+    # Pronunciation scoring ("Score" button). When ffmpeg is available the voice
+    # note is transcoded to mp3 and sent to an audio-capable model, which can
+    # actually hear accent and intonation. Without ffmpeg (or on any error) we
+    # fall back to scoring the transcript alone and hide the audio-only metrics.
+    pronunciation_audio_model: str = "gpt-audio-mini"
+    pronunciation_audio_enabled: bool = True
+
+    # Optional avatar shown with the very first greeting: a sticker/photo file_id
+    # or a public image URL. Empty = greet with text only.
+    start_photo: str = ""
+
     # TTS: if an ElevenLabs key is set, it is used (much more native Russian accent);
     # otherwise falls back to OpenAI TTS.
     elevenlabs_api_key: str | None = None

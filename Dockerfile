@@ -6,6 +6,13 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
+# ffmpeg transcodes Telegram's OGG/Opus voice notes to mp3 for the pronunciation
+# scorer (the audio model only accepts wav/mp3). Without it the bot still works —
+# scoring silently falls back to transcript-only analysis.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 

@@ -6,20 +6,43 @@ English entries are kept only as an internal fallback for t().
 
 STRINGS = {
     "choose_lang": {
-        "uz": "👋 Salom! Men <b>Rusly</b> — rus tili bo'yicha repetitoringizman.\n\nAvval izohlar va tushuntirishlar tilini tanlang:",
-        "ru": "👋 Привет! Я <b>Rusly</b> — твой репетитор русского языка.\n\nСначала выбери язык интерфейса:",
-        "en": "👋 Hi! I'm <b>Rusly</b> — your Russian tutor.\n\nFirst, pick the language I should use for explanations:",
+        "uz": "🌐 Izohlar va tushuntirishlar tilini tanlang:",
+        "ru": "🌐 Выбери язык подсказок и объяснений:",
+        "en": "🌐 Pick the language for hints and explanations:",
     },
     "choose_level": {
-        "uz": "Ajoyib! Endi — rus tilini qanchalik bilasiz?",
-        "ru": "Отлично! Теперь — насколько хорошо ты знаешь русский?",
-        "en": "Great! Now — how good is your Russian?",
+        "uz": "📶 Darajangizni tanlang (odatda men buni o'zim aniqlayman):",
+        "ru": "📶 Выбери свой уровень (обычно я определяю его сам):",
+        "en": "📶 Pick your level (normally I work this out on my own):",
     },
-    "onboarded": {
-        "uz": "🎉 Tayyor! Shunchaki rus tilida yozing yoki <b>ovozli xabar yuboring</b> — men javob beraman, xatolaringizni to'g'irlab, tushuntirib beraman.\n\nSinab ko'ring: <i>Привет! Как дела?</i>\n\n⚙️ /settings — daraja, personaj, ovoz\n📖 /words — saqlangan so'zlar\n📊 /stats — natijalar",
-        "ru": "🎉 Готово! Просто пиши или <b>отправляй голосовые</b> на русском — я отвечу, исправлю ошибки и объясню их.\n\nПопробуй: <i>Привет! Как дела?</i>\n\n⚙️ /settings — уровень, персонаж, голос\n📖 /words — сохранённые слова\n📊 /stats — прогресс",
-        "en": "🎉 All set! Just write or <b>send me a voice message</b> in Russian — I'll reply, correct your mistakes and explain them.\n\nTry saying: <i>Привет! Как дела?</i>\n\n⚙️ /settings — level, persona, voice\n📖 /words — your saved words\n📊 /stats — your progress",
+    # ---- first contact: no questions, straight into the conversation ----
+    "greeting": {
+        "uz": "Salom, {name}! Men <b>Rusly</b> — rus tilida suhbatlashish uchun do'stingizman 🙂",
+        "ru": "Привет, {name}! Я <b>Rusly</b> — твой друг для практики русского 🙂",
+        "en": "Hi {name}! I'm <b>Rusly</b>, your Russian practice buddy 🙂",
     },
+    "hello_chip": {
+        "uz": "Salom, Rusly! 👋",
+        "ru": "Привет, Rusly! 👋",
+        "en": "Hello, Rusly! 👋",
+    },
+    "input_placeholder": {
+        "uz": "Yozing yoki ovozli xabar yuboring…",
+        "ru": "Напиши или отправь голосовое…",
+        "en": "Write or send a voice message…",
+    },
+    # ---- per-message buttons ----
+    "btn_explain": {"uz": "Tushuntirish", "ru": "Объяснить", "en": "Explain"},
+    "btn_score": {"uz": "Baho ✅", "ru": "Оценка ✅", "en": "Score ✅"},
+    "btn_text": {"uz": "Matn", "ru": "Текст", "en": "Text"},
+    "btn_translate": {"uz": "Tarjima", "ru": "Перевод", "en": "Translate"},
+    "btn_help": {"uz": "Yordam", "ru": "Помощь", "en": "Help"},
+    "btn_help_done": {"uz": "Yordam ✅", "ru": "Помощь ✅", "en": "Help ✅"},
+    "no_mistakes": {"uz": "✅ Xatosiz!", "ru": "✅ Без ошибок!", "en": "✅ No mistakes!"},
+    # ---- "Help": what to answer ----
+    "help_what": {"uz": "Nima deyish mumkin", "ru": "Что ответить", "en": "What to answer"},
+    "help_phrases": {"uz": "Foydali iboralar", "ru": "Полезные фразы", "en": "Useful phrases"},
+    "help_example": {"uz": "Namuna", "ru": "Пример", "en": "Example"},
     "settings": {
         "uz": "⚙️ <b>Sozlamalar</b>\nDaraja: <b>{level}</b> · Personaj: <b>{persona}</b> · Ovozli javoblar: <b>{voice}</b>",
         "ru": "⚙️ <b>Настройки</b>\nУровень: <b>{level}</b> · Персонаж: <b>{persona}</b> · Голосовые ответы: <b>{voice}</b>",
@@ -42,8 +65,6 @@ STRINGS = {
         "ru": "✅ Голосовые ответы: <b>{state}</b>",
         "en": "✅ Voice replies: <b>{state}</b>",
     },
-    "you_said": {"uz": "🎙 Siz aytdingiz", "ru": "🎙 Ты сказал(а)", "en": "🎙 You said"},
-    "correction": {"uz": "✏️ Tuzatish", "ru": "✏️ Исправление", "en": "✏️ Correction"},
     "limit_reached": {
         "uz": (
             "🔒 <b>{limit} ta bepul xabaringiz tugadi.</b>\n\n"

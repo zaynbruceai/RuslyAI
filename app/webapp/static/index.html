@@ -254,6 +254,113 @@
   }
   .empty svg { width: 44px; height: 44px; margin-bottom: 10px; opacity: .5; }
 
+  /* ---------- per-message panels (Explain / Score / Text) ---------- */
+  /* Opened from a button under a message in the chat, so these replace the whole
+     app shell: no header, no bottom nav — one screen, one job. */
+  body.panel-mode { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  body.panel-mode header, body.panel-mode nav { display: none; }
+  #panel { padding: 18px 16px calc(20px + env(safe-area-inset-bottom)); }
+  #panel h2 { font-size: 22px; font-weight: 800; letter-spacing: -.3px; margin-bottom: 4px; }
+  #panel .p-sub { color: var(--hint); font-size: 13px; margin-bottom: 16px; }
+  #panel h3 {
+    font-size: 12px; color: var(--hint); font-weight: 700;
+    text-transform: uppercase; letter-spacing: .6px; margin: 20px 0 10px;
+  }
+
+  /* score bars */
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+  .metric .top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+  .metric .name { font-size: 14px; font-weight: 600; }
+  .metric .val { font-size: 13px; font-weight: 700; color: var(--hint); }
+  .metric .track { height: 7px; border-radius: 4px; background: var(--line); margin-top: 6px; overflow: hidden; }
+  .metric .track > div { height: 100%; border-radius: 4px; width: 0; transition: width .6s var(--ease); }
+  .g-good { background: var(--success); } .g-mid { background: var(--flame); } .g-low { background: #ef4444; }
+
+  .overall {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--card); border-radius: var(--r-card); padding: 16px;
+    box-shadow: var(--shadow); margin-bottom: 6px;
+  }
+  .overall .ring {
+    width: 62px; height: 62px; border-radius: 50%; flex: none;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .overall .ring span {
+    width: 48px; height: 48px; border-radius: 50%; background: var(--card);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px; font-weight: 800;
+  }
+  .overall .tip { font-size: 14px; line-height: 1.45; }
+
+  /* transcript / message text with tappable words */
+  .textcard {
+    background: var(--card); border-radius: var(--r-card); padding: 16px;
+    box-shadow: var(--shadow); font-size: 17px; line-height: 1.95;
+  }
+  .textcard .w { cursor: pointer; border-radius: 4px; padding: 0 1px; }
+  .textcard .w:active, .textcard .w.on { background: rgba(79, 70, 229, .14); color: var(--brand); }
+  .textcard .err { text-decoration: underline wavy #ef4444; text-underline-offset: 4px; }
+  .hint-line { color: var(--hint); font-size: 13px; text-align: center; margin: 12px 0; }
+
+  /* chat bubbles in the Explain panel */
+  .bubble {
+    border-radius: 18px; padding: 13px 15px; font-size: 15.5px; line-height: 1.5;
+    box-shadow: var(--shadow); margin-bottom: 8px;
+  }
+  .bubble .who { font-size: 12px; font-weight: 700; opacity: .7; margin-bottom: 4px; }
+  .bubble.them { background: var(--card); border-bottom-left-radius: 6px; }
+  .bubble.me {
+    background: rgba(22, 163, 74, .12); border-bottom-right-radius: 6px;
+    margin-left: 22px;
+  }
+  .diff s { color: #ef4444; opacity: .8; }
+  .diff b { color: var(--success); }
+  .explain-body { font-size: 16px; line-height: 1.6; }
+  .explain-body b { font-weight: 700; }
+
+  /* follow-up question box */
+  .qa { margin-top: 14px; display: grid; gap: 10px; }
+  .qa .q, .qa .a { font-size: 15px; line-height: 1.55; border-radius: 16px; padding: 12px 14px; }
+  .qa .q { background: rgba(79, 70, 229, .1); color: var(--brand); font-weight: 600; margin-left: 22px; }
+  .qa .a { background: var(--card); box-shadow: var(--shadow); }
+  .ask { display: flex; gap: 8px; align-items: center; margin-top: 14px; }
+  .ask input {
+    flex: 1; min-height: 48px; border: 0; border-radius: 999px; padding: 0 18px;
+    background: var(--card); color: var(--text); font-size: 16px; font-family: inherit;
+    box-shadow: var(--shadow); min-width: 0;
+  }
+  .ask input:focus { outline: 2px solid var(--brand); }
+  .ask button { width: 48px; min-height: 48px; border-radius: 50%; padding: 0; flex: none; }
+  .ask button svg { width: 20px; height: 20px; }
+
+  /* word definition bottom sheet */
+  #sheet {
+    position: fixed; inset: 0; z-index: 200; display: none;
+    background: rgba(0, 0, 0, .45);
+  }
+  #sheet.open { display: block; }
+  #sheet .inner {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    max-height: 78dvh; overflow-y: auto;
+    background: var(--card); border-radius: 22px 22px 0 0;
+    padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+    animation: sheetIn 260ms var(--ease);
+  }
+  @keyframes sheetIn { from { transform: translateY(100%); } to { transform: none; } }
+  #sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 14px; }
+  #sheet .hdr { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  #sheet .word { font-size: 26px; font-weight: 800; letter-spacing: -.3px; }
+  #sheet .stress { font-size: 15px; color: var(--brand); font-weight: 600; }
+  #sheet .pos { font-size: 13px; color: var(--hint); font-style: italic; margin-top: 2px; }
+  #sheet .tr { font-size: 17px; font-weight: 600; margin: 10px 0 4px; }
+  #sheet .form { font-size: 13px; color: var(--hint); margin-bottom: 6px; }
+  #sheet ul { list-style: none; display: grid; gap: 12px; margin-top: 12px; }
+  #sheet li { font-size: 15px; line-height: 1.5; }
+  #sheet li .ex { color: var(--hint); font-style: italic; font-size: 14px; margin-top: 3px; }
+  #sheet .save { margin-top: 16px; width: 100%; }
+
+  .brand-foot { text-align: center; color: var(--hint); font-size: 12px; margin-top: 22px; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::after, *::before { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     .stat { opacity: 1; }
@@ -394,6 +501,14 @@
   </div>
 </div>
 
+<!-- ============ PER-MESSAGE PANEL (Explain / Score / Text) ============ -->
+<div id="panel" style="display:none"></div>
+
+<!-- word definition sheet -->
+<div id="sheet" role="dialog" aria-modal="true">
+  <div class="inner" id="sheet-inner"></div>
+</div>
+
 <nav>
   <button data-page="progress" class="on">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
@@ -431,6 +546,17 @@ const I18N = {
     n_progress: "Natijalar", n_cards: "Kartochkalar", n_settings: "Sozlamalar", n_premium: "Premium",
     err_load: "⚠️ Yuklab bo'lmadi. Ilovani Telegram ichidan oching.", err_save: "Saqlab bo'lmadi",
     err_invoice: "To'lovni ochib bo'lmadi", retry: "Qayta urinish",
+    score_title: "Talaffuz tahlili", score_sub: "Ovozli xabaringiz bahosi",
+    m_accuracy: "Aniqlik", m_fluency: "Ravonlik", m_prosody: "Intonatsiya",
+    m_grammar: "Grammatika", m_vocabulary: "Lug'at", m_topic: "Mavzu",
+    transcript: "Nima aytdingiz", metrics: "Ko'rsatkichlar",
+    no_prosody: "Intonatsiya faqat ovoz tahlil qilinganda o'lchanadi.",
+    no_score: "Bahoni hozir hisoblab bo'lmadi. Keyinroq urinib ko'ring.",
+    explain_title: "Tushuntirish", text_title: "Rusly nima dedi",
+    tap_word: "Ma'nosini ko'rish uchun so'zga bosing", translate_btn: "Tarjima",
+    who_rusly: "Rusly", who_me: "Siz", ask_ph: "Savolingizni yozing…",
+    no_correction: "Bu xabarda xato yo'q — ajoyib! 🎉",
+    err_panel: "⚠️ Yuklab bo'lmadi", err_define: "So'zni topib bo'lmadi",
   },
   ru: {
     hello: n => `Привет, ${n}!`, subtitle: "Твоя практика русского",
@@ -445,6 +571,17 @@ const I18N = {
     n_progress: "Прогресс", n_cards: "Карточки", n_settings: "Настройки", n_premium: "Premium",
     err_load: "⚠️ Не удалось загрузить. Открой приложение из Telegram.", err_save: "Не удалось сохранить",
     err_invoice: "Не удалось открыть оплату", retry: "Повторить",
+    score_title: "Анализ произношения", score_sub: "Оценка твоего голосового",
+    m_accuracy: "Точность", m_fluency: "Беглость", m_prosody: "Интонация",
+    m_grammar: "Грамматика", m_vocabulary: "Словарь", m_topic: "Тема",
+    transcript: "Что ты сказал(а)", metrics: "Показатели",
+    no_prosody: "Интонация измеряется только при анализе аудио.",
+    no_score: "Не удалось посчитать оценку. Попробуй позже.",
+    explain_title: "Объяснение", text_title: "Что сказала Rusly",
+    tap_word: "Нажми на слово, чтобы увидеть значение", translate_btn: "Перевод",
+    who_rusly: "Rusly", who_me: "Ты", ask_ph: "Задай вопрос…",
+    no_correction: "В этом сообщении ошибок нет — отлично! 🎉",
+    err_panel: "⚠️ Не удалось загрузить", err_define: "Не удалось найти слово",
   },
 };
 
@@ -594,7 +731,213 @@ document.querySelectorAll("nav button").forEach(btn => {
   });
 });
 
+/* ===================================================================
+   Per-message panels: opened from a button under a message in the chat
+   (?v=explain|score|text&t=<turn id>). One screen, one job — the app
+   shell is hidden entirely.
+   =================================================================== */
+const PARAMS = new URLSearchParams(location.search);
+const PANEL_VIEW = PARAMS.get("v");
+const PANEL_TURN = PARAMS.get("t");
+const METRICS = ["accuracy", "fluency", "prosody", "grammar", "vocabulary", "topic"];
+
+let turn = null;
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const grade = v => v >= 80 ? "g-good" : v >= 60 ? "g-mid" : "g-low";
+const gradeColor = v => v >= 80 ? "var(--success)" : v >= 60 ? "var(--flame)" : "#ef4444";
+
+/* A word is tappable; punctuation and spaces are left alone. Error words get
+   the wavy underline. */
+function tappableWords(text, errorWords = []) {
+  const errs = new Set(errorWords.map(w => w.toLowerCase().replace(/[^\p{L}\p{N}'-]/gu, "")));
+  return String(text || "").split(/(\s+)/).map(tok => {
+    if (!tok.trim()) return tok;
+    const bare = tok.replace(/[^\p{L}\p{N}'-]/gu, "");
+    if (!bare) return esc(tok);
+    const cls = "w" + (errs.has(bare.toLowerCase()) ? " err" : "");
+    return `<span class="${cls}" data-w="${esc(bare)}">${esc(tok)}</span>`;
+  }).join("");
+}
+
+function bindWordTaps(root, context) {
+  root.querySelectorAll(".w").forEach(el => {
+    el.addEventListener("click", () => {
+      root.querySelectorAll(".w.on").forEach(o => o.classList.remove("on"));
+      el.classList.add("on");
+      lookup(el.dataset.w, context);
+    });
+  });
+}
+
+function diffHtml(parts) {
+  return (parts || []).map(p =>
+    p.op === "wrong" ? `<s>${esc(p.text)}</s>` :
+    p.op === "fix" ? `<b>${esc(p.text)}</b>` : esc(p.text)
+  ).join(" ");
+}
+
+function renderScore() {
+  const s = turn.score;
+  if (!s) return `<h2>${L().score_title}</h2><div class="empty">${L().no_score}</div>`;
+
+  const shown = METRICS.filter(m => m !== "prosody" || s.prosody > 0);
+  return `
+    <h2>${L().score_title}</h2>
+    <div class="p-sub">${L().score_sub}</div>
+    <div class="overall">
+      <div class="ring" style="background:conic-gradient(${gradeColor(s.overall)} ${s.overall}%, var(--line) 0)">
+        <span class="num">${s.overall}</span>
+      </div>
+      <div class="tip">${esc(s.tip)}</div>
+    </div>
+    <h3>${L().metrics}</h3>
+    <div class="metrics">
+      ${shown.map(m => `
+        <div class="metric">
+          <div class="top"><span class="name">${L()["m_" + m]}</span><span class="val num">${s[m]}</span></div>
+          <div class="track"><div class="${grade(s[m])}" style="width:${s[m]}%"></div></div>
+        </div>`).join("")}
+    </div>
+    ${s.prosody > 0 ? "" : `<div class="hint-line">${L().no_prosody}</div>`}
+    <h3>${L().transcript}</h3>
+    <div class="textcard" id="transcript">${tappableWords(s.transcript || turn.user_text, s.error_words)}</div>
+    <div class="hint-line">${L().tap_word}</div>`;
+}
+
+function renderExplain() {
+  const said = turn.correction
+    ? `<span class="diff">${diffHtml(turn.diff)}</span>`
+    : esc(turn.user_text);
+  return `
+    <h2>${L().explain_title}</h2>
+    ${turn.prompt ? `<div class="bubble them"><div class="who">${L().who_rusly}</div>${esc(turn.prompt)}</div>` : ""}
+    <div class="bubble me"><div class="who">${L().who_me}</div>${said}</div>
+    <div class="explain-body">${esc(turn.explanation) || L().no_correction}</div>
+    <div class="qa" id="qa"></div>
+    <div class="ask">
+      <input id="q" placeholder="${L().ask_ph}" autocomplete="off">
+      <button onclick="ask()" aria-label="send">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+      </button>
+    </div>`;
+}
+
+function renderText() {
+  return `
+    <h2>${L().text_title}</h2>
+    <div class="p-sub">${L().tap_word}</div>
+    <div class="textcard" id="msg">${tappableWords(turn.reply)}</div>
+    <button class="ghost" style="width:100%;margin-top:14px" id="tr-btn" onclick="showTranslation()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h9M9 4v4M4.5 14s1.8-.4 3.5-2.5S11 7 11 7"/><path d="M13 20l4-9 4 9M14.5 17h5"/></svg>
+      ${L().translate_btn}
+    </button>
+    <div class="textcard" id="tr" style="display:none;margin-top:10px"></div>`;
+}
+
+async function showTranslation() {
+  const box = $("tr"), btn = $("tr-btn");
+  if (box.style.display !== "none") { box.style.display = "none"; return; }
+  btn.disabled = true;
+  try {
+    if (!turn.translation) {
+      const res = await api(`/api/turn?v=translate&t=${encodeURIComponent(PANEL_TURN)}`);
+      turn.translation = res.translation || "";
+    }
+    box.textContent = turn.translation;
+    box.style.display = "block";
+  } catch (e) { tg.showAlert(L().err_panel); }
+  btn.disabled = false;
+}
+
+/* follow-up questions about a correction */
+async function ask() {
+  const input = $("q"), question = input.value.trim();
+  if (!question) return;
+  input.value = "";
+  const qa = $("qa");
+  qa.insertAdjacentHTML("beforeend", `<div class="q">${esc(question)}</div>`);
+  const holder = document.createElement("div");
+  holder.className = "a";
+  holder.innerHTML = `<div class="skel" style="height:16px;width:70%"></div>`;
+  qa.appendChild(holder);
+  holder.scrollIntoView({ block: "end", behavior: "smooth" });
+  try {
+    const res = await api("/api/followup", {
+      method: "POST",
+      body: JSON.stringify({ turn_id: Number(PANEL_TURN), question }),
+    });
+    holder.textContent = res.answer || "";
+  } catch (e) { holder.textContent = L().err_panel; }
+}
+
+/* tap-a-word dictionary sheet */
+function closeSheet() { $("sheet").classList.remove("open"); }
+$("sheet").addEventListener("click", e => { if (e.target.id === "sheet") closeSheet(); });
+
+async function lookup(word, context) {
+  tg.HapticFeedback?.impactOccurred("light");
+  $("sheet").classList.add("open");
+  $("sheet-inner").innerHTML = `<div class="grab"></div>
+    <div class="hdr"><div class="word">${esc(word)}</div></div>
+    <div class="skel" style="height:14px;width:55%;margin-top:14px"></div>
+    <div class="skel" style="height:14px;width:80%;margin-top:8px"></div>`;
+  try {
+    const d = await api("/api/define", {
+      method: "POST",
+      body: JSON.stringify({ word, context }),
+    });
+    $("sheet-inner").innerHTML = `<div class="grab"></div>
+      <div class="hdr">
+        <div class="word">${esc(d.word || word)}</div>
+        ${d.stress ? `<div class="stress">${esc(d.stress)}</div>` : ""}
+      </div>
+      ${d.pos ? `<div class="pos">${esc(d.pos)}</div>` : ""}
+      ${d.translation ? `<div class="tr">${esc(d.translation)}</div>` : ""}
+      ${d.form ? `<div class="form">${esc(d.form)}</div>` : ""}
+      <ul>${(d.meanings || []).map(m => `<li>${esc(m.definition)}
+        ${m.example ? `<div class="ex">${esc(m.example)}</div>` : ""}</li>`).join("")}</ul>`;
+  } catch (e) {
+    $("sheet-inner").innerHTML = `<div class="grab"></div>
+      <div class="hdr"><div class="word">${esc(word)}</div></div>
+      <div class="pos">${L().err_define}</div>`;
+  }
+}
+
+async function bootPanel() {
+  document.body.classList.add("panel-mode");
+  $("loading").style.display = "none";
+  const panel = $("panel");
+  panel.style.display = "block";
+  panel.innerHTML = `<div class="skel" style="height:22px;width:55%"></div>
+    <div class="skel" style="height:120px;margin-top:16px"></div>
+    <div class="skel" style="height:90px;margin-top:12px"></div>`;
+
+  tg.BackButton?.show();
+  tg.BackButton?.onClick(() => tg.close());
+
+  try {
+    turn = await api(`/api/turn?v=${encodeURIComponent(PANEL_VIEW)}&t=${encodeURIComponent(PANEL_TURN)}`);
+  } catch (e) {
+    panel.innerHTML = `<div class="empty">${L().err_panel}</div>`;
+    return;
+  }
+  lang = turn.ui_lang || "uz";
+  document.documentElement.lang = lang;
+
+  panel.innerHTML =
+    (PANEL_VIEW === "score" ? renderScore()
+      : PANEL_VIEW === "text" ? renderText()
+      : renderExplain()) +
+    `<div class="brand-foot">@RuslyAI_bot</div>`;
+
+  if ($("transcript")) bindWordTaps($("transcript"), turn.user_text);
+  if ($("msg")) bindWordTaps($("msg"), turn.reply);
+  $("q")?.addEventListener("keydown", e => { if (e.key === "Enter") ask(); });
+}
+
 async function boot() {
+  if (PANEL_VIEW && PANEL_TURN) return bootPanel();
   try {
     me = await api("/api/me");
     $("loading").style.display = "none";

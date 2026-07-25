@@ -5,8 +5,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import User, clear_history
 from app.i18n import t
-from app.keyboards import level_kb, persona_kb, settings_kb
-from app.prompts import PERSONAS
+from app.keyboards import lang_kb, level_kb, persona_kb, settings_kb
+from app.prompts import LEVELS, PERSONAS
 
 router = Router(name="settings")
 
@@ -30,6 +30,34 @@ async def cmd_settings(message: Message, user: User) -> None:
 @router.callback_query(F.data == "settings:level")
 async def choose_level(callback: CallbackQuery, user: User) -> None:
     await callback.message.edit_text(t("choose_level", user.ui_lang), reply_markup=level_kb())
+    await callback.answer()
+
+
+@router.callback_query(F.data.startswith("level:"))
+async def set_level(callback: CallbackQuery, user: User, session: AsyncSession) -> None:
+    """A hand-picked level wins over the tutor's silent estimate from then on."""
+    level = callback.data.split(":", 1)[1]
+    if level in LEVELS:
+        user.level = level
+        user.level_locked = True
+        await session.commit()
+    await callback.message.edit_text(_settings_text(user), reply_markup=settings_kb(user.ui_lang))
+    await callback.answer(t("level_set", user.ui_lang, level=user.level).replace("<b>", "").replace("</b>", ""))
+
+
+@router.callback_query(F.data == "settings:lang")
+async def choose_lang(callback: CallbackQuery, user: User) -> None:
+    await callback.message.edit_text(t("choose_lang", user.ui_lang), reply_markup=lang_kb())
+    await callback.answer()
+
+
+@router.callback_query(F.data.startswith("lang:"))
+async def set_lang(callback: CallbackQuery, user: User, session: AsyncSession) -> None:
+    lang = callback.data.split(":", 1)[1]
+    if lang in ("uz", "ru"):
+        user.ui_lang = lang
+        await session.commit()
+    await callback.message.edit_text(_settings_text(user), reply_markup=settings_kb(user.ui_lang))
     await callback.answer()
 
 

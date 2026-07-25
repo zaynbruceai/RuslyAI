@@ -39,24 +39,17 @@ class TutorReply:
     correction: str = ""
     explanation: str = ""
     new_words: list[dict] = field(default_factory=list)
-    suggestions: list[str] = field(default_factory=list)
+    level_estimate: str = ""
 
 
-def _parse(raw: str) -> TutorReply:
-    try:
-        data = json.loads(raw)
-        return TutorReply(
-            reply=str(data.get("reply") or "").strip(),
-            correction=str(data.get("correction") or "").strip(),
-            explanation=str(data.get("explanation") or "").strip(),
-            new_words=[w for w in (data.get("new_words") or []) if isinstance(w, dict)][:3],
-            suggestions=[
-                str(s).strip() for s in (data.get("suggestions") or []) if str(s).strip()
-            ][:3],
-        )
-    except (json.JSONDecodeError, TypeError):
-        log.warning("Tutor returned non-JSON output, using raw text")
-        return TutorReply(reply=raw.strip())
+def _parse(data: dict) -> TutorReply:
+    return TutorReply(
+        reply=str(data.get("reply") or "").strip(),
+        correction=str(data.get("correction") or "").strip(),
+        explanation=str(data.get("explanation") or "").strip(),
+        new_words=[w for w in (data.get("new_words") or []) if isinstance(w, dict)][:3],
+        level_estimate=str(data.get("level_estimate") or "").strip().upper(),
+    )
 
 
 def _to_llm_history(history: list[ChatMessage], user_text: str) -> list[dict]:
@@ -68,29 +61,72 @@ def _to_llm_history(history: list[ChatMessage], user_text: str) -> list[dict]:
     return messages
 
 
-async def ask_tutor(user: User, history: list[ChatMessage], user_text: str) -> TutorReply:
-    system = build_system_prompt(user.level, user.persona, user.ui_lang)
-    messages = _to_llm_history(history, user_text)
+async def complete_json(
+    system: str,
+    messages: list[dict],
+    schema: dict,
+    name: str,
+    max_tokens: int = 1500,
+) -> dict:
+    """Ask the configured LLM for a schema-constrained JSON object.
 
+    Shared by every structured feature (tutor reply, Help coaching, pronunciation
+    score, dictionary lookup) so provider differences live in exactly one place.
+    Returns {} if the model somehow answers with non-JSON.
+    """
     if settings.llm_provider == "anthropic":
         response = await _get_anthropic().messages.create(
             model=settings.anthropic_model,
-            max_tokens=1500,
+            max_tokens=max_tokens,
             system=system,
             messages=messages,
-            output_config={"format": {"type": "json_schema", "schema": TUTOR_SCHEMA}},
+            output_config={"format": {"type": "json_schema", "schema": schema}},
         )
         raw = next((b.text for b in response.content if b.type == "text"), "")
     else:
         response = await _get_openai().chat.completions.create(
             model=settings.openai_chat_model,
-            max_tokens=1500,
+            max_tokens=max_tokens,
             messages=[{"role": "system", "content": system}, *messages],
             response_format={
                 "type": "json_schema",
-                "json_schema": {"name": "tutor_reply", "strict": True, "schema": TUTOR_SCHEMA},
+                "json_schema": {"name": name, "strict": True, "schema": schema},
             },
         )
         raw = response.choices[0].message.content or ""
 
-    return _parse(raw)
+    try:
+        data = json.loads(raw)
+    except (json.JSONDecodeError, TypeError):
+        log.warning("%s returned non-JSON output", name)
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+async def complete_text(system: str, messages: list[dict], max_tokens: int = 600) -> str:
+    """Plain-text completion (follow-up answers, translations)."""
+    if settings.llm_provider == "anthropic":
+        response = await _get_anthropic().messages.create(
+            model=settings.anthropic_model,
+            max_tokens=max_tokens,
+            system=system,
+            messages=messages,
+        )
+        return next((b.text for b in response.content if b.type == "text"), "").strip()
+
+    response = await _get_openai().chat.completions.create(
+        model=settings.openai_chat_model,
+        max_tokens=max_tokens,
+        messages=[{"role": "system", "content": system}, *messages],
+    )
+    return (response.choices[0].message.content or "").strip()
+
+
+async def ask_tutor(user: User, history: list[ChatMessage], user_text: str) -> TutorReply:
+    data = await complete_json(
+        build_system_prompt(user.level, user.persona, user.ui_lang),
+        _to_llm_history(history, user_text),
+        TUTOR_SCHEMA,
+        "tutor_reply",
+    )
+    return _parse(data)

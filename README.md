@@ -4,15 +4,18 @@ A Telegram bot for learning Russian through conversation — text **and voice**.
 
 ## What it does
 
+- ⚡ **No onboarding** — press Start and you're already talking: one tap on "Salom, Rusly! 👋" opens the conversation. Interface language comes from the Telegram client and the level is detected silently from the first messages (no menus, no quiz)
 - 💬 **Conversation practice** — chat in Russian at your level (A0–C1); the bot stays in character (friend, strict teacher, Moscow barista, taxi driver, psychologist)
-- 🎙 **Voice practice** — send a voice message, get it transcribed (Whisper), corrected, and answered with a natural Russian voice reply
-- ✏️ **Precise corrections** — errors are named specifically: which case, which verb aspect (совершенный/несовершенный), agreement, word order
+- 🎙 **Voice practice** — send a voice message and Rusly answers with her own voice; **Text** reveals the transcript in the Mini App (listening first, reading second) and **Help** hands you phrases when you're stuck
+- ✏️ **Corrections you can read at a glance** — the sentence comes back marked up, wrong word struck through and the fix in bold (`я <s>жить</s> <b>живу</b> в Ташкенте`), with **Explain** and **Score** underneath
+- 🎯 **Pronunciation scorecard** — tap **Score** after a voice message for accuracy, fluency, intonation, grammar, vocabulary and topic bars, plus your transcript with mispronounced words underlined
+- 👆 **Tap any word** — in the Mini App, tapping a Russian word opens a dictionary card: stress, part of speech, translation, the grammatical form you tapped, and example sentences
 - ⌨️ **Transliteration friendly** — beginners can type "privet kak dela" and still get corrected in Cyrillic
 - 📖 **Vocabulary** — new words from each reply are saved automatically with spoiler-hidden translations (`/words`)
 - 📊 **Progress** — message count, day streak, saved words (`/stats`)
 - ⭐ **Premium** — new users get 5 free messages total, then hit the paywall; unlimited via Telegram Stars subscription (`/premium`)
 - 🌍 **Multi-language ready** — UI is in the learner's language (English/Russian now; adding Spanish etc. is a dictionary entry in `app/i18n.py`, not a rewrite)
-- 📱 **Mini App** — a Telegram web app inside the bot (`/app` or the menu button): progress dashboard, word flashcards with flip animation, settings, and one-tap Premium purchase
+- 📱 **Mini App** — a Telegram web app inside the bot (`/app` or the menu button): progress dashboard, word flashcards with flip animation, settings, and one-tap Premium purchase. The same app also serves the per-message panels (Explain / Score / Text) opened from buttons in the chat
 
 ## Architecture
 
@@ -25,10 +28,19 @@ aiogram 3 handlers ──► Whisper STT (voice only)
       ▼
 Tutor brain: Claude (claude-opus-4-8, structured JSON) or GPT-4o fallback
       │
-      ├──► SQLite/Postgres: history, users, vocab, usage, subscriptions
+      ├──► SQLite/Postgres: history, users, vocab, usage, subscriptions, turns
       ▼
-Formatted reply + OpenAI TTS voice message (Opus)
+Marked-up correction  +  voice reply (ElevenLabs / OpenAI TTS)
+   [Explain] [Score]        [Text] [Help]
+        │                      │      └─► coaching tips posted in the chat
+        └──────────────────────┴─────────► Mini App panel, /api/turn
+                                            (score & translation computed on
+                                             first open, then cached per turn)
 ```
+
+Everything behind a button is lazy: a voice message is only scored if the student
+taps **Score** (the recording is re-downloaded from Telegram at that point), and a
+reply is only translated if they tap **Translate**.
 
 ## Setup
 
@@ -62,6 +74,7 @@ When `WEBAPP_URL` is set, the bot adds an "App" menu button and enables `/app`. 
 | Whisper STT | ~$0.006/min |
 | LLM reply | ~$0.01–0.03 |
 | TTS reply | ~$0.01 |
+| Pronunciation score (only if **Score** is tapped) | ~$0.01 |
 
 This is why the free trial is capped (`FREE_TOTAL_MESSAGES`, lifetime per user) — tune it against your Premium price.
 
@@ -76,14 +89,18 @@ app/
   i18n.py          — UI strings (en/ru)
   keyboards.py     — inline keyboards
   middlewares.py   — per-update DB session + user loading
+  textdiff.py      — word-level diff for marked-up corrections
   services/
     tutor.py       — Claude/GPT call with structured output
     stt.py         — Whisper transcription
     tts.py         — Russian voice synthesis
+    pronounce.py   — pronunciation scoring (audio model, transcript fallback)
+    coach.py       — Help tips, dictionary lookups, follow-ups, translation
   handlers/
-    start.py       — onboarding (language → level)
+    start.py       — greeting + one-tap opener (no menus)
     chat.py        — core text/voice conversation loop
-    settings.py    — level/persona/voice settings
+    turn.py        — the Help button
+    settings.py    — level/persona/voice/language settings
     vocab.py       — /words
     stats.py       — /stats
     payments.py    — /premium via Telegram Stars
