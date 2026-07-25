@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from dataclasses import dataclass, field
 
 from app.config import settings
@@ -42,9 +43,20 @@ class TutorReply:
     level_estimate: str = ""
 
 
+# Models transliterate their own name into Cyrillic every so often («Я — Русли»)
+# no matter how firmly the prompt forbids it, so the brand is enforced here too.
+# Deliberately narrow: it must not touch «Руслан», which is a common first name
+# among the students themselves, nor «русский».
+_NAME_SLIP = re.compile(r"\bРусл(?:и|ы|я|е|ю|ей|ию|ии)\b|\bРус[яю]\b")
+
+
+def _fix_name(text: str) -> str:
+    return _NAME_SLIP.sub("Rusly", text)
+
+
 def _parse(data: dict) -> TutorReply:
     return TutorReply(
-        reply=str(data.get("reply") or "").strip(),
+        reply=_fix_name(str(data.get("reply") or "").strip()),
         correction=str(data.get("correction") or "").strip(),
         explanation=str(data.get("explanation") or "").strip(),
         new_words=[w for w in (data.get("new_words") or []) if isinstance(w, dict)][:3],
@@ -123,8 +135,10 @@ async def complete_text(system: str, messages: list[dict], max_tokens: int = 600
 
 
 async def ask_tutor(user: User, history: list[ChatMessage], user_text: str) -> TutorReply:
+    # An empty history means this is the opening message, so Rusly introduces
+    # herself instead of replying as if they were already mid-conversation.
     data = await complete_json(
-        build_system_prompt(user.level, user.persona, user.ui_lang),
+        build_system_prompt(user.level, user.persona, user.ui_lang, first_turn=not history),
         _to_llm_history(history, user_text),
         TUTOR_SCHEMA,
         "tutor_reply",
