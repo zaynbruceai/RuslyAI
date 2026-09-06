@@ -18,6 +18,8 @@ log = logging.getLogger(__name__)
 router = Router(name="admin")
 
 _USAGE = "Usage: <code>/grant &lt;user_id&gt; [days]</code>"
+# Only for the rough USD line in /adminstats — som revenue is the real figure.
+UZS_PER_USD = 11_800
 
 
 def _is_admin(user_id: int) -> bool:
@@ -69,8 +71,8 @@ async def cmd_adminstats(message: Message, user: User, session: AsyncSession) ->
     s = await get_admin_stats(session)
     # Conversion = paid / onboarded (users who actually tried the bot).
     conv = (s["paid"] / s["onboarded"] * 100) if s["onboarded"] else 0.0
-    stars = s["total_stars"]
-    usd = stars * 0.011  # ~blended Telegram Stars payout ($0.009 mobile–$0.013 desktop)
+    uzs = s["total_uzs"]
+    usd = uzs / UZS_PER_USD
     sources = "\n".join(f"  • {src}: {cnt}" for src, cnt in sorted(
         s["by_source"].items(), key=lambda kv: kv[1], reverse=True)) or "  • —"
     await message.answer(
@@ -81,6 +83,6 @@ async def cmd_adminstats(message: Message, user: User, session: AsyncSession) ->
         f"⭐ Premium now: <b>{s['premium_now']}</b>\n"
         f"💳 Ever paid: <b>{s['paid']}</b>\n"
         f"📈 Conversion (paid/onboarded): <b>{conv:.1f}%</b>\n"
-        f"💰 Revenue: <b>{stars} ⭐</b> (≈ ${usd:,.0f})\n\n"
+        f"💰 Revenue: <b>{uzs:,} so'm</b> (≈ ${usd:,.0f})\n\n"
         f"<b>Paid by source:</b>\n{sources}"
     )

@@ -62,11 +62,11 @@ def settings_kb(ui_lang: str) -> InlineKeyboardMarkup:
 
 
 def plans_kb(ui_lang: str) -> InlineKeyboardMarkup:
-    """One button per premium plan, e.g. '📅 Weekly — 199 ⭐'. Callback: buy:<plan_id>."""
+    """One button per premium plan, e.g. "📅 Weekly — 79 000 so'm". Callback: buy:<plan_id>."""
     rows = [
         [
             InlineKeyboardButton(
-                text=t(f"plan_{pid}_btn", ui_lang, stars=PLANS[pid].stars),
+                text=t(f"plan_{pid}_btn", ui_lang, price=PLANS[pid].price_label),
                 callback_data=f"buy:{pid}",
             )
         ]

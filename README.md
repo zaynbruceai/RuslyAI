@@ -13,7 +13,7 @@ A Telegram bot for learning Russian through conversation — text **and voice**.
 - ⌨️ **Transliteration friendly** — beginners can type "privet kak dela" and still get corrected in Cyrillic
 - 📖 **Vocabulary** — new words from each reply are saved automatically with spoiler-hidden translations (`/words`)
 - 📊 **Progress** — message count, day streak, saved words (`/stats`)
-- ⭐ **Premium** — new users get 5 free messages total, then hit the paywall; unlimited via Telegram Stars subscription (`/premium`)
+- ⭐ **Premium** — new users get 5 free messages total, then hit the paywall; unlimited from 29 000 so'm, paid by UzCard/Humo card inside Telegram (`/premium`)
 - 🌍 **Multi-language ready** — UI is in the learner's language (English/Russian now; adding Spanish etc. is a dictionary entry in `app/i18n.py`, not a rewrite)
 - 📱 **Mini App** — a Telegram web app inside the bot (`/app` or the menu button): progress dashboard, word flashcards with flip animation, settings, and one-tap Premium purchase. The same app also serves the per-message panels (Explain / Score / Text) opened from buttons in the chat
 
@@ -103,5 +103,5 @@ app/
     settings.py    — level/persona/voice/language settings
     vocab.py       — /words
     stats.py       — /stats
-    payments.py    — /premium via Telegram Stars
+    payments.py    — /premium via Telegram Payments (UZS, Payme/Click)
 ```

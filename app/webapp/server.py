@@ -22,7 +22,7 @@ from app.db import (
     set_turn_field,
 )
 from app.i18n import t
-from app.plans import DEFAULT_PLAN, PLANS
+from app.plans import CURRENCY, DEFAULT_PLAN, PLANS
 from app.prompts import LEVELS, PERSONAS
 from app.services.coach import answer_followup, define_word, translate
 from app.services.pronounce import score_voice
@@ -95,7 +95,7 @@ async def api_me(request: web.Request) -> web.Response:
             "free_total": settings.free_total_messages,
             "premium": user.is_premium,
             "premium_until": user.premium_until.strftime("%d.%m.%Y") if user.is_premium else None,
-            "premium_price": PLANS[DEFAULT_PLAN].stars,
+            "premium_price": PLANS[DEFAULT_PLAN].price_label,
             "words": [{"word": w.word, "translation": w.translation} for w in words],
             "levels": LEVELS,
             "personas": [
@@ -133,14 +133,18 @@ async def api_invoice(request: web.Request) -> web.Response:
     async with SessionMaker() as session:
         user = await get_or_create_user(session, request["tg_user"])
 
+    if not settings.payments_enabled:
+        return web.json_response({"error": "payments_disabled"}, status=503)
+
     plan = PLANS[DEFAULT_PLAN]
     title = t(f"plan_{plan.id}_title", user.ui_lang)
     link = await bot.create_invoice_link(
         title=title,
         description=t(f"plan_{plan.id}_desc", user.ui_lang),
         payload=plan.payload,
-        currency="XTR",
-        prices=[LabeledPrice(label=title, amount=plan.stars)],
+        provider_token=settings.payment_provider_token,
+        currency=CURRENCY,
+        prices=[LabeledPrice(label=title, amount=plan.amount)],
     )
     return web.json_response({"link": link})
 

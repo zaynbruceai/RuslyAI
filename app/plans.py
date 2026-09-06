@@ -1,10 +1,13 @@
-"""Premium plan catalog — payment-provider agnostic.
+"""Premium plan catalog — priced in Uzbek som, charged through Telegram Payments.
 
-A plan is just "N days of premium for a price". Telegram Stars is the first
-provider; local card providers (Payme, Click, Uzcard, Humo) can be added later
-by creating their own invoices for the same plan ids and crediting `plan.days`
-on success via `db.credit_plan`. The `payload` doubles as the invoice payload
-and the key used to look a plan back up when a payment succeeds.
+A plan is just "N days of premium for a price". Checkout goes through a local
+card provider (Payme / Click / Uzum) connected in @BotFather, so the student
+pays with the UzCard/Humo card they already have — no Stars to buy first.
+
+`payload` doubles as the invoice payload and the key used to look a plan back up
+when `successful_payment` arrives. Adding another provider means creating its own
+invoice for the same plan id and calling `db.credit_plan` on success; the
+day-granting and revenue accounting are shared.
 """
 from __future__ import annotations
 
@@ -17,21 +20,44 @@ from app.config import settings
 class Plan:
     id: str
     days: int
-    stars: int  # Telegram Stars price (other providers add their own amount later)
+    uzs: int  # price in Uzbek som (whole so'm, as the student sees it)
 
     @property
     def payload(self) -> str:
         return f"plan_{self.id}"
 
+    @property
+    def amount(self) -> int:
+        """Invoice amount in the currency's minimal units.
+
+        Telegram lists UZS with exp=2, so amounts are in tiyin — a 79 000 so'm
+        plan is sent as 7 900 000. Getting this wrong charges 100x too little.
+        """
+        return self.uzs * 100
+
+    @property
+    def price_label(self) -> str:
+        """`79 000` — space-grouped, the way prices are written in Uzbekistan."""
+        return f"{self.uzs:,}".replace(",", " ")
+
+    @property
+    def monthly_uzs(self) -> int:
+        """Price normalised to 30 days, for "only X per month" comparisons."""
+        return round(self.uzs * 30 / self.days)
+
 
 def _build() -> dict[str, Plan]:
     plans = [
-        Plan("weekly", settings.plan_weekly_days, settings.plan_weekly_stars),
-        Plan("monthly", settings.plan_monthly_days, settings.plan_monthly_stars),
-        Plan("quarterly", settings.plan_quarterly_days, settings.plan_quarterly_stars),
+        Plan("weekly", settings.plan_weekly_days, settings.plan_weekly_uzs),
+        Plan("monthly", settings.plan_monthly_days, settings.plan_monthly_uzs),
+        Plan("quarterly", settings.plan_quarterly_days, settings.plan_quarterly_uzs),
     ]
     return {p.id: p for p in plans}
 
+
+# Telegram currency code for the invoice. UZS is listed with exp=2 (see
+# Plan.amount), and its minimum invoice is ~12 981 so'm.
+CURRENCY = "UZS"
 
 PLANS: dict[str, Plan] = _build()
 # Order shown to users; "monthly" is the anchor / most-popular plan.

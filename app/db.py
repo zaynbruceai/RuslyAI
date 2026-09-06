@@ -61,6 +61,12 @@ class User(Base):
     # Growth / conversion analytics
     signup_source: Mapped[str | None] = mapped_column(String(32), nullable=True)  # e.g. "instagram"
     first_paid_at: Mapped[dt.datetime | None] = mapped_column(DateTime, nullable=True)
+    # Lifetime revenue from this user, in Uzbek som. BigInteger because som
+    # amounts are large — a plain Integer overflows Postgres' int4 once the
+    # summed revenue passes ~2.1 billion so'm (about 27 000 monthly plans).
+    total_paid_uzs: Mapped[int] = mapped_column(BigInteger, default=0)
+    # Legacy: Telegram Stars revenue from before the switch to som. Kept so the
+    # historical numbers survive; nothing writes to it any more.
     total_paid_stars: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[dt.datetime] = mapped_column(DateTime, server_default=func.now())
 
@@ -155,6 +161,7 @@ USER_COLUMN_ADDITIONS: list[tuple[str, object, object]] = [
     ("first_paid_at", DateTime(), None),
     ("total_paid_stars", Integer(), 0),
     ("level_locked", Boolean(), False),
+    ("total_paid_uzs", BigInteger(), 0),
 ]
 
 
@@ -236,13 +243,13 @@ async def grant_premium(session: AsyncSession, user_id: int, days: int) -> User 
 async def credit_plan(session: AsyncSession, user: User, plan) -> None:
     """Apply a purchased plan (any payment provider): extend premium by plan.days
     and record revenue for conversion analytics. `plan` is any object exposing
-    `.days` and `.stars` (see app.plans.Plan)."""
+    `.days` and `.uzs` (see app.plans.Plan)."""
     now = dt.datetime.utcnow()
     base = user.premium_until if (user.premium_until and user.premium_until > now) else now
     user.premium_until = base + dt.timedelta(days=plan.days)
     if user.first_paid_at is None:
         user.first_paid_at = now
-    user.total_paid_stars = (user.total_paid_stars or 0) + plan.stars
+    user.total_paid_uzs = (user.total_paid_uzs or 0) + plan.uzs
     await session.commit()
 
 
@@ -274,8 +281,8 @@ async def get_admin_stats(session: AsyncSession) -> dict:
         await session.execute(_count(User.premium_until.is_not(None), User.premium_until > now))
     ).scalar_one()
     active_today = (await session.execute(_count(User.last_active == today))).scalar_one()
-    total_stars = (
-        await session.execute(select(func.coalesce(func.sum(User.total_paid_stars), 0)))
+    total_uzs = (
+        await session.execute(select(func.coalesce(func.sum(User.total_paid_uzs), 0)))
     ).scalar_one()
     rows = (
         await session.execute(
@@ -291,7 +298,7 @@ async def get_admin_stats(session: AsyncSession) -> dict:
         "paid": paid,
         "premium_now": premium_now,
         "active_today": active_today,
-        "total_stars": total_stars,
+        "total_uzs": total_uzs,
         "by_source": by_source,
     }
 

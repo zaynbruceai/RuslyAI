@@ -13,20 +13,28 @@ class Settings(BaseSettings):
     database_url: str = "sqlite+aiosqlite:///rusly.db"
 
     free_total_messages: int = 5
-    premium_price_stars: int = 250
     premium_days: int = 30  # default grant length for admin /grant
 
-    # Premium plans — {days} for {stars} Telegram Stars. Structured so local card
-    # providers (Payme / Click / Uzcard / Humo) can reuse the same day-grants later.
-    plan_weekly_days: int = 7
-    plan_weekly_stars: int = 199
-    plan_monthly_days: int = 30
-    plan_monthly_stars: int = 699
-    plan_quarterly_days: int = 90
-    plan_quarterly_stars: int = 1799
+    # Telegram Payments provider token for local cards (Payme / Click / Uzum):
+    # @BotFather -> /mybots -> your bot -> Payments -> pick the provider.
+    # Empty means checkout is disabled: the paywall says so instead of failing.
+    payment_provider_token: str = ""
 
-    # Fair-use: max voice replies per day (abuse protection). Text stays unlimited.
-    voice_daily_cap: int = 25
+    # Premium plans — {days} for {price} so'm. Telegram bills UZS with two
+    # decimals (exp=2), so Plan.amount multiplies by 100; Telegram's own minimum
+    # invoice is ~12 981 so'm, which every plan here clears.
+    plan_weekly_days: int = 7
+    plan_weekly_uzs: int = 29_000
+    plan_monthly_days: int = 30
+    plan_monthly_uzs: int = 79_000
+    plan_quarterly_days: int = 90
+    plan_quarterly_uzs: int = 189_000
+
+    # Fair-use: max voice replies per day. Text stays unlimited. Voice is the
+    # expensive turn (STT + TTS on top of the model), so this cap is what stops a
+    # single heavy user from costing more than their subscription: at 25/day a
+    # max-usage subscriber cost ~$9.78/month against a 79 000 so'm (~$6.69) plan.
+    voice_daily_cap: int = 12
 
     # Comma-separated Telegram user IDs allowed to run admin commands (e.g. /grant).
     admin_ids: str = ""
@@ -34,6 +42,10 @@ class Settings(BaseSettings):
     @property
     def admin_id_set(self) -> set[int]:
         return {int(x) for x in self.admin_ids.replace(" ", "").split(",") if x}
+
+    @property
+    def payments_enabled(self) -> bool:
+        return bool(self.payment_provider_token)
 
     openai_chat_model: str = "gpt-4o"
     anthropic_model: str = "claude-opus-4-8"
