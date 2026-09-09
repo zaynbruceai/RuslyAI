@@ -1,5 +1,9 @@
 aiogram>=3.15
 aiohttp>=3.10
+# Used directly by app/services/tts.py for the ElevenLabs call. It used to
+# arrive as an openai dependency, which broke the build the moment openai
+# stopped pulling it in -- so it is declared explicitly.
+httpx>=0.27
 openai>=1.60
 anthropic>=0.45
 SQLAlchemy>=2.0.36
