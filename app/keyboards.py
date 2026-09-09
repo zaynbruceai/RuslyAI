@@ -75,6 +75,18 @@ def plans_kb(ui_lang: str) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
+def receipt_review_kb(user_id: int, plan_id: str) -> InlineKeyboardMarkup:
+    """Approve / reject buttons sent to admins with a student's payment receipt."""
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(text="✅ Approve", callback_data=f"paid:{user_id}:{plan_id}"),
+                InlineKeyboardButton(text="❌ Reject", callback_data=f"unpaid:{user_id}"),
+            ]
+        ]
+    )
+
+
 def hello_kb(ui_lang: str) -> ReplyKeyboardMarkup:
     """The single tappable chip under the very first greeting.
 

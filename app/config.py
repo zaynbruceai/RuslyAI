@@ -20,6 +20,13 @@ class Settings(BaseSettings):
     # Empty means checkout is disabled: the paywall says so instead of failing.
     payment_provider_token: str = ""
 
+    # Manual card transfer — how money is collected until there is a merchant
+    # account. The student transfers to this card and sends the receipt; an admin
+    # approves it in chat and the bot credits the plan.
+    payment_card_number: str = ""
+    payment_card_holder: str = ""
+    payment_contact: str = ""  # @username to ask about a payment
+
     # Premium plans — {days} for {price} so'm. Telegram bills UZS with two
     # decimals (exp=2), so Plan.amount multiplies by 100; Telegram's own minimum
     # invoice is ~12 981 so'm, which every plan here clears.
@@ -45,7 +52,13 @@ class Settings(BaseSettings):
 
     @property
     def payments_enabled(self) -> bool:
+        """Automatic checkout (Telegram Payments) is configured."""
         return bool(self.payment_provider_token)
+
+    @property
+    def manual_payment_enabled(self) -> bool:
+        """Card-transfer checkout: student sends a receipt, an admin approves."""
+        return bool(self.payment_card_number)
 
     openai_chat_model: str = "gpt-4o"
     anthropic_model: str = "claude-opus-4-8"

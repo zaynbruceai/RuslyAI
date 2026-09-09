@@ -60,6 +60,9 @@ class User(Base):
     voice_count: Mapped[int] = mapped_column(Integer, default=0)
     # Growth / conversion analytics
     signup_source: Mapped[str | None] = mapped_column(String(32), nullable=True)  # e.g. "instagram"
+    # Plan the student tapped and is now transferring money for; cleared once an
+    # admin approves or rejects the receipt.
+    pending_plan: Mapped[str | None] = mapped_column(String(16), nullable=True)
     first_paid_at: Mapped[dt.datetime | None] = mapped_column(DateTime, nullable=True)
     # Lifetime revenue from this user, in Uzbek som. BigInteger because som
     # amounts are large — a plain Integer overflows Postgres' int4 once the
@@ -162,6 +165,7 @@ USER_COLUMN_ADDITIONS: list[tuple[str, object, object]] = [
     ("total_paid_stars", Integer(), 0),
     ("level_locked", Boolean(), False),
     ("total_paid_uzs", BigInteger(), 0),
+    ("pending_plan", String(16), None),
 ]
 
 

@@ -58,6 +58,27 @@ python -m app.main
 
 The database (SQLite file `rusly.db`) is created automatically on first run. For production, set `DATABASE_URL` to Postgres.
 
+## Taking payments
+
+Premium is sold in Uzbek som on three plans (29 000 / 79 000 / 189 000 so'm for
+7 / 30 / 90 days), tuned so the margin holds after API costs. There are two rails
+and the bot picks one from config — no code change to switch:
+
+**Manual card transfer** (no business registration needed). Set `PAYMENT_CARD_NUMBER`,
+`PAYMENT_CARD_HOLDER` and `ADMIN_IDS`. The student taps a plan, sees the card,
+transfers the som and sends a receipt screenshot; the bot forwards it to every
+admin with Approve / Reject buttons, and Approve credits the plan instantly.
+
+**Telegram Payments** (automatic). Set `PAYMENT_PROVIDER_TOKEN` from @BotFather →
+`/mybots` → Payments → Payme / Click / Uzum. This takes precedence over the manual
+rail the moment it is set, so migrating is one environment variable. Uzbek law
+requires acquirers to settle into a business account, so this needs a registered
+YaTT or LLC.
+
+With neither set, the paywall tells students payments are being connected rather
+than failing. Note UZS is billed with two decimals — `Plan.amount` multiplies the
+som price by 100, and Telegram's minimum invoice is ~12 981 so'm.
+
 ## Mini App setup (optional)
 
 The bot serves the Mini App on port 8080 (`WEBAPP_PORT`). Telegram requires a **public HTTPS URL**:

@@ -131,6 +131,52 @@ STRINGS = {
         "ru": "💳 Оплата сейчас подключается. Пожалуйста, попробуй чуть позже 🙏",
         "en": "💳 Payments are being connected right now. Please try again a bit later 🙏",
     },
+    "pay_howto": {
+        "uz": (
+            "💳 <b>{plan}</b> — <b>{price} so'm</b>\n\n"
+            "1️⃣ Shu kartaga <b>{price} so'm</b> o'tkazing:\n"
+            "<code>{card}</code>\n"
+            "<i>{holder}</i>\n\n"
+            "2️⃣ To'lov chekining <b>skrinshotini</b> shu chatga yuboring 📸\n\n"
+            "3️⃣ Tekshiramiz va Premium ochiladi — odatda bir necha daqiqada ✅"
+        ),
+        "ru": (
+            "💳 <b>{plan}</b> — <b>{price} сум</b>\n\n"
+            "1️⃣ Переведи <b>{price} сум</b> на карту:\n"
+            "<code>{card}</code>\n"
+            "<i>{holder}</i>\n\n"
+            "2️⃣ Пришли <b>скриншот чека</b> сюда, в этот чат 📸\n\n"
+            "3️⃣ Мы проверим и откроем Premium — обычно за несколько минут ✅"
+        ),
+        "en": (
+            "💳 <b>{plan}</b> — <b>{price} UZS</b>\n\n"
+            "1️⃣ Transfer <b>{price} UZS</b> to this card:\n"
+            "<code>{card}</code>\n"
+            "<i>{holder}</i>\n\n"
+            "2️⃣ Send a <b>screenshot of the receipt</b> to this chat 📸\n\n"
+            "3️⃣ We check it and Premium opens — usually within minutes ✅"
+        ),
+    },
+    "pay_contact": {
+        "uz": "\n\nSavol bo'lsa: {contact}",
+        "ru": "\n\nВопросы: {contact}",
+        "en": "\n\nQuestions: {contact}",
+    },
+    "pay_receipt_ok": {
+        "uz": "📸 Rahmat! Chek qabul qilindi — tekshiryapmiz. Tayyor bo'lgach xabar beramiz ⏳",
+        "ru": "📸 Спасибо! Чек получен — проверяем. Напишем, как только всё будет готово ⏳",
+        "en": "📸 Thank you! Receipt received — we're checking it and will message you shortly ⏳",
+    },
+    "pay_approved": {
+        "uz": "✅ To'lov tasdiqlandi! Premium <b>{date}</b> gacha faol. Davom etamiz 🎉",
+        "ru": "✅ Оплата подтверждена! Premium активен до <b>{date}</b>. Продолжаем 🎉",
+        "en": "✅ Payment confirmed! Premium is active until <b>{date}</b>. Let's keep going 🎉",
+    },
+    "pay_rejected": {
+        "uz": "❌ Chekni tasdiqlay olmadik. To'lovni tekshiring yoki biz bilan bog'laning.",
+        "ru": "❌ Не удалось подтвердить чек. Проверь платёж или напиши нам.",
+        "en": "❌ We couldn't confirm the receipt. Please check the payment or contact us.",
+    },
     "voice_cap_reached": {
         "uz": "🎙 Bugungi <b>{cap} ta ovozli xabar</b> chegarasiga yetdingiz. Matn bilan cheksiz davom etishingiz mumkin — ovoz ertaga yana ochiladi 😊",
         "ru": "🎙 Ты достиг дневного лимита в <b>{cap} голосовых</b>. Текстом можно продолжать без ограничений — голос снова откроется завтра 😊",
