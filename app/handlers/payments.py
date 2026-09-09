@@ -132,9 +132,16 @@ async def on_receipt(message: Message, bot: Bot, user: User) -> None:
         return
     plan = PLANS[user.pending_plan]
 
-    admins = settings.admin_id_set
-    if not admins:
-        log.error("Receipt from %s but ADMIN_IDS is empty — nobody can approve it", user.id)
+    # A receipts channel is the shared queue when configured; admin DMs are the
+    # fallback. Sending to both would put the same Approve button in two places.
+    channel = settings.receipts_chat_id
+    targets = [channel] if channel is not None else sorted(settings.admin_id_set)
+    if not targets:
+        log.error(
+            "Receipt from %s but neither RECEIPTS_CHANNEL_ID nor ADMIN_IDS is set "
+            "— nobody can approve it",
+            user.id,
+        )
         await message.answer(t("payments_unavailable", user.ui_lang))
         return
 
@@ -147,15 +154,22 @@ async def on_receipt(message: Message, bot: Bot, user: User) -> None:
         f"Plan: <b>{plan.id}</b> — {plan.price_label} som for {plan.days} days\n\n"
         "Check the transfer actually arrived, then approve."
     )
-    for admin_id in admins:
+    delivered = False
+    for chat_id in targets:
         try:
-            await message.send_copy(chat_id=admin_id)
+            await message.send_copy(chat_id=chat_id)
             await bot.send_message(
-                admin_id, summary, reply_markup=receipt_review_kb(user.id, plan.id)
+                chat_id, summary, reply_markup=receipt_review_kb(user.id, plan.id)
             )
+            delivered = True
         except Exception:
-            log.exception("Could not deliver receipt from %s to admin %s", user.id, admin_id)
+            log.exception("Could not deliver receipt from %s to %s", user.id, chat_id)
 
+    if not delivered:
+        # The receipt reached nobody — telling the student "we're checking it"
+        # would be a lie, and their money is already sent.
+        await message.answer(t("payments_unavailable", user.ui_lang))
+        return
     await message.answer(t("pay_receipt_ok", user.ui_lang))
 
 
@@ -172,6 +186,13 @@ async def approve_receipt(
     target = await session.get(User, int(raw_id))
     if plan is None or target is None:
         await callback.answer("Unknown user or plan", show_alert=True)
+        return
+
+    # pending_plan is cleared the moment a receipt is handled, so a second tap
+    # (same admin twice, or two admins in the channel) finds nothing pending and
+    # cannot credit the plan again.
+    if target.pending_plan != plan.id:
+        await callback.answer("Already handled", show_alert=True)
         return
 
     await credit_plan(session, target, plan)
@@ -202,6 +223,9 @@ async def reject_receipt(
     target = await session.get(User, int(callback.data.split(":", 1)[1]))
     if target is None:
         await callback.answer("Unknown user", show_alert=True)
+        return
+    if target.pending_plan is None:
+        await callback.answer("Already handled", show_alert=True)
         return
 
     target.pending_plan = None

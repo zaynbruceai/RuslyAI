@@ -66,8 +66,12 @@ and the bot picks one from config — no code change to switch:
 
 **Manual card transfer** (no business registration needed). Set `PAYMENT_CARD_NUMBER`,
 `PAYMENT_CARD_HOLDER` and `ADMIN_IDS`. The student taps a plan, sees the card,
-transfers the som and sends a receipt screenshot; the bot forwards it to every
-admin with Approve / Reject buttons, and Approve credits the plan instantly.
+transfers the som and sends a receipt screenshot; the bot forwards it with
+Approve / Reject buttons, and Approve credits the plan instantly. Set
+`RECEIPTS_CHANNEL_ID` (bot added to the channel as an admin) to collect receipts
+in a shared channel instead of admin DMs — one queue, full history, and every
+admin sees the same list. Approving is still limited to `ADMIN_IDS`, and a
+receipt can only be approved once however many people tap the button.
 
 **Telegram Payments** (automatic). Set `PAYMENT_PROVIDER_TOKEN` from @BotFather →
 `/mybots` → Payments → Payme / Click / Uzum. This takes precedence over the manual

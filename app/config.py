@@ -27,6 +27,11 @@ class Settings(BaseSettings):
     payment_card_holder: str = ""
     payment_contact: str = ""  # @username to ask about a payment
 
+    # Channel that receives payment receipts with Approve / Reject buttons.
+    # A shared queue beats DMs: every admin sees the same list and the history
+    # stays in one place. When set, receipts go here instead of admin DMs.
+    receipts_channel_id: str = ""
+
     # Premium plans — {days} for {price} so'm. Telegram bills UZS with two
     # decimals (exp=2), so Plan.amount multiplies by 100; Telegram's own minimum
     # invoice is ~12 981 so'm, which every plan here clears.
@@ -59,6 +64,19 @@ class Settings(BaseSettings):
     def manual_payment_enabled(self) -> bool:
         """Card-transfer checkout: student sends a receipt, an admin approves."""
         return bool(self.payment_card_number)
+
+    @property
+    def receipts_chat_id(self) -> int | None:
+        """Channel id for receipts, or None if unset/misconfigured.
+
+        Parsed defensively: a channel id pasted with stray text would otherwise
+        crash every receipt instead of just falling back to admin DMs.
+        """
+        raw = self.receipts_channel_id.strip()
+        try:
+            return int(raw)
+        except ValueError:
+            return None
 
     openai_chat_model: str = "gpt-4o"
     anthropic_model: str = "claude-opus-4-8"
